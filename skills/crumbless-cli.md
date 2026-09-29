@@ -1,8 +1,8 @@
 # Crumbless Skill (MCP + CLI)
 
-> **Hosted MCP is not deployed yet.** Use source-run stdio from a Bun checkout. The initial
-> standalone download contains the CLI only, not the deferred npm `crumbless-mcp` launcher.
-> The installer requires a published GitHub release; use source commands until one exists.
+> **Hosted MCP is not deployed yet.** For local stdio use the npm `crumbless-mcp` launcher
+> on Node.js 22+, or run MCP from a Bun source checkout. The standalone download includes
+> only the CLI, not MCP.
 
 Flat copy for Claude Code / multi-tool installers.  
 **Canonical publishable skill:** [`crumbless/SKILL.md`](./crumbless/SKILL.md) (Agent Skills / skills.sh).
@@ -13,6 +13,7 @@ bash scripts/install-skill.sh --project
 ```
 
 Prefer **MCP tools** when connected; otherwise the **`crumbless` CLI**. OAuth only — no static tokens.
+Install both local commands with `npm install -g crumbless-cli` on Node.js 22 or newer.
 Details: [crumbless/references/mcp.md](./crumbless/references/mcp.md) · [tools.md](./crumbless/references/tools.md) · [cli.md](./crumbless/references/cli.md).
 
 ## Auth
@@ -22,6 +23,18 @@ Details: [crumbless/references/mcp.md](./crumbless/references/mcp.md) · [tools.
 - Start with `list_brands` / `crumbless brands`
 
 ## Cursor MCP (stdio)
+
+After installing from npm:
+
+```json
+{
+  "mcpServers": {
+    "crumbless": { "command": "crumbless-mcp" }
+  }
+}
+```
+
+Or from a Bun source checkout:
 
 ```json
 {

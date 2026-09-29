@@ -7,8 +7,9 @@ description: >-
   SEO/GEO audits, or managing brand content from an agent.
 license: AGPL-3.0-or-later
 compatibility: >-
-  Requires network access to crumbless.ai (or PUBLIC_APP_URL). Prefer Crumbless MCP
-  when connected; otherwise the crumbless CLI (Bun or installed binary) after OAuth login.
+  Requires network access to crumbless.app (or PUBLIC_APP_URL). Prefer Crumbless MCP
+  when connected; otherwise the crumbless CLI (npm with Node 22+, standalone binary,
+  or Bun source) after OAuth login.
 metadata:
   author: crumblessai
   version: "1.0.0"
@@ -35,9 +36,9 @@ Never invent REST endpoints or API keys.
 ## Auth (always OAuth)
 
 1. **Local MCP / CLI:** shared session at `~/.config/crumbless/session.json`. MCP tool `login` opens the browser, or run `crumbless login`.
-2. **Remote MCP** (`https://mcp.crumbless.ai/mcp`) — **not deployed yet**, the hostname does not
-   resolve. Use stdio or HTTP local until it does, and do not send a Bearer token to a host that
-   is not us. When it is up: `Authorization: Bearer <access_token>` (same JWT the CLI stores),
+2. **Remote MCP** (`https://mcp.crumbless.ai/mcp`) — **not deployed yet**. Use local stdio
+   via npm or Bun until hosting is verified, and do not send a Bearer token to an unverified
+   host. When it is up: `Authorization: Bearer <access_token>` (same JWT the CLI stores),
    missing Bearer → 401.
 3. Verify with `whoami` / `list_brands` or `crumbless brands`.
 

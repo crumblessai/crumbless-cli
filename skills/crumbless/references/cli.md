@@ -4,6 +4,15 @@ Use when MCP is not connected. Same OAuth session as MCP (`~/.config/crumbless/s
 
 ## Install
 
+npm on Node.js 22 or newer (macOS, Linux or Windows) installs both the CLI and local MCP:
+
+```bash
+npm install -g crumbless-cli
+crumbless login
+```
+
+Or install the standalone CLI binary on macOS/Linux:
+
 ```bash
 curl -sSL https://raw.githubusercontent.com/crumblessai/crumbless-cli/main/scripts/install.sh | bash
 crumbless login

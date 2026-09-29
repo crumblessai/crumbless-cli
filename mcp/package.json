@@ -4,6 +4,6 @@
   "type": "module",
   "description": "Vercel Root Directory is this folder (mcp/). Handlers are prebundled under api/.",
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   }
 }

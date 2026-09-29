@@ -2,7 +2,7 @@
 
 **Automate your social media from the terminal.** [Crumbless](https://crumbless.ai) is the social
 media AI autopilot that plans, writes, designs and publishes posts, blog articles and SEO/GEO
-audits on autopilot. This repository is its command-line client, [MCP server](docs/mcp.md)
+audits on autopilot. This repository is its command-line client, [MCP server](https://github.com/crumblessai/crumbless-cli/blob/main/docs/mcp.md)
 (Model Context Protocol — `stdio` + HTTP) and agent skill: everything you need to run social
 media automation, content generation and approval workflows from a terminal or an AI agent.
 
@@ -13,6 +13,9 @@ This repository ships **three ways** to drive the same product (same OAuth, same
 | **CLI** | `crumbless` terminal commands | Humans & scripts |
 | **MCP** | Model Context Protocol server (`stdio` + HTTP) | Cursor, Claude, other MCP hosts |
 | **Skill** | Agent Skill (`skills/crumbless/`) | Coding agents / skills.sh / `npx skills` |
+
+The npm package includes the CLI and local stdio MCP. Local HTTP and the agent skill remain
+in the public source repository, not the npm tarball.
 
 > **You need an Crumbless account.** This is a client, not a standalone tool: every call talks to
 > the Crumbless API over HTTPS. Without an account there is nothing to drive.
@@ -39,30 +42,36 @@ your blog — from the terminal **or** from an AI agent like Cursor or Claude.
 
 ### Install
 
-The first release channel is **standalone GitHub binaries** for macOS and Linux, arm64/x64.
-Check the [public releases](https://github.com/crumblessai/crumbless-cli/releases) first: if no
-release is listed, use [From source](#from-source). A public source repository alone does not
-provide downloadable binaries.
+Choose a standalone binary on macOS or Linux, or the npm package on macOS, Linux and Windows.
+Both use the same Crumbless account and OAuth session.
 
 | Method | Availability |
 |--------|--------------|
-| **Standalone installer** | Requires a published GitHub release; no Node/Bun runtime needed |
+| **Standalone installer** | Published GitHub binaries for macOS/Linux arm64/x64; no runtime needed |
+| **npm** | Node.js 22 or newer; includes `crumbless` and local stdio `crumbless-mcp` |
 | **From source** | Requires [Bun](https://bun.sh) and a source checkout |
-| **npm / Homebrew** | Deferred; not part of the initial binary release |
+| **Homebrew** | Deferred |
 
-Once the first public release is available:
+Standalone:
 
 ```bash
 curl -sSL https://raw.githubusercontent.com/crumblessai/crumbless-cli/main/scripts/install.sh | bash
 crumbless login
 ```
 
-Piped and other noninteractive installations install only the CLI, without prompting for optional
-AI skills or changing project configuration. Add the [agent skill](#3-agent-skill--plugins) separately.
+npm (Node.js 22+):
 
-Update a standalone installation with `crumbless update`. The binary provides `crumbless`, not
-the separate npm `crumbless-mcp` launcher. Native Windows binaries are not included.
-Publisher details and deferred channels: [`docs/distribute.md`](docs/distribute.md).
+```bash
+npm install -g crumbless-cli
+crumbless login
+```
+
+Piped and other noninteractive standalone installations install only the CLI, without prompting
+for optional AI skills or changing project configuration. Add the [agent skill](#3-agent-skill--plugins)
+separately. Update a standalone installation with `crumbless update`, or an npm installation with
+`npm install -g crumbless-cli@latest`. The standalone binary does not contain `crumbless-mcp`;
+native Windows binaries are not included. See the [public releases](https://github.com/crumblessai/crumbless-cli/releases)
+and [distribution guide](https://github.com/crumblessai/crumbless-cli/blob/main/docs/distribute.md).
 
 ### Quick start
 
@@ -90,7 +99,7 @@ prefixes error instead of guessing.
 | Insight | `dashboard`, `status`, `analytics` |
 | AI | `ai --message "..."` — natural language, full read/write access |
 
-Full command dump: [`llms.txt`](llms.txt) · more docs: [`docs/`](docs/)
+Full command dump: [`llms.txt`](https://github.com/crumblessai/crumbless-cli/blob/main/llms.txt) · more docs: [`docs/`](https://github.com/crumblessai/crumbless-cli/tree/main/docs)
 
 ### From source
 
@@ -107,20 +116,32 @@ bun run cli.ts --help
 
 ## 2. MCP server
 
-Same tools and OAuth as the CLI. Docs: **[`docs/mcp.md`](docs/mcp.md)**.
-Run these from a source checkout with Bun; installing the standalone CLI binary does not
-install the MCP source or the `crumbless-mcp` npm launcher.
+Same tools and OAuth as the CLI. Docs: **[`docs/mcp.md`](https://github.com/crumblessai/crumbless-cli/blob/main/docs/mcp.md)**.
+The npm package installs a local stdio launcher on Node.js 22 or newer:
 
 ```bash
-bun run mcp          # source-run stdio
-bun run mcp:http     # local HTTP implementation
+npm install -g crumbless-cli
+crumbless login
 ```
 
+**Cursor — npm stdio**
+
+```json
+{
+  "mcpServers": {
+    "crumbless": { "command": "crumbless-mcp" }
+  }
+}
+```
+
+From a source checkout with Bun, `bun run mcp` starts stdio and `bun run mcp:http` starts
+local HTTP. The standalone CLI binary does not include either MCP implementation.
+
 **Hosted MCP is not deployed yet.** `https://mcp.crumbless.ai/mcp` is the planned endpoint,
-not an available service. Use source-run stdio until hosting is verified; do not send credentials
+not an available service. Use local stdio until hosting is verified; do not send credentials
 to an unverified host.
 
-**Cursor — stdio**
+**Cursor — source stdio**
 
 ```json
 {
@@ -145,7 +166,7 @@ to an unverified host.
 
 If Connect fails with `Not an https or loopback URI: cursor://…`, your Cursor build is still
 using the custom-scheme OAuth callback — use **stdio** above, update Cursor (loopback
-`http://localhost:8787/callback`), or see [`docs/mcp.md`](docs/mcp.md#cursor--remote-http-oauth).
+`http://localhost:8787/callback`), or see [`docs/mcp.md`](https://github.com/crumblessai/crumbless-cli/blob/main/docs/mcp.md#cursor--remote-http-oauth).
 
 - Local stdio: `login` tool or existing `crumbless login` → `~/.config/crumbless/session.json`
   (script/CI alternative: `crumbless login --email tu@email --password …` or `--password-stdin`, no browser)
@@ -163,7 +184,7 @@ npx skills add crumblessai/crumbless-cli --skill crumbless
 bash scripts/install-skill.sh --project
 ```
 
-Package: [`skills/crumbless/`](skills/crumbless/) → [`plugins/crumbless/skills/crumbless/`](plugins/crumbless/) (`SKILL.md` + `references/` for MCP setup, tool map, CLI).
+Package: [`skills/crumbless/`](https://github.com/crumblessai/crumbless-cli/tree/main/skills/crumbless) → [`plugins/crumbless/skills/crumbless/`](https://github.com/crumblessai/crumbless-cli/tree/main/plugins/crumbless/skills/crumbless) (`SKILL.md` + `references/` for MCP setup, tool map, CLI).
 
 When the skill is active, agents prefer **MCP tools** if connected, otherwise the **CLI**.
 
@@ -182,7 +203,7 @@ until deployment:
 codex plugin marketplace add crumblessai/crumbless-cli
 ```
 
-Submit checklist (Claude community directory + OpenAI Plugins Directory): **[`docs/plugins.md`](docs/plugins.md)**.
+Submit checklist (Claude community directory + OpenAI Plugins Directory): **[`docs/plugins.md`](https://github.com/crumblessai/crumbless-cli/blob/main/docs/plugins.md)**.
 
 ---
 
@@ -242,7 +263,8 @@ bun run mcp:http
 bun run typecheck
 bun test
 bun run build             # binary → dist/
-bun run build:all         # all four targets
+bun run build:all         # all four standalone targets
+bun run build:npm         # Node CLI + local MCP package
 bun run scripts/build.ts --all --verify  # verify and list existing release outputs
 bun run vercel-build      # MCP bundles under mcp/api/
 ```
@@ -250,9 +272,11 @@ bun run vercel-build      # MCP bundles under mcp/api/
 Release automation lives in the **app source repository**, at `.github/workflows/cli-release.yml`.
 An approved `cli-vX` tag push there publishes version `X` under public tag `vX` in this CLI
 repository, after credential and artifact checks. PR and manual runs produce validation artifacts
-only, even when a manual run selects a tag. npm is default-off behind `CLI_PUBLISH_NPM`; the
-workflow never pushes formula changes to app `main` or a Homebrew tap. Before tagging, reconcile
-and verify the public source mirror. Details: [`docs/distribute.md`](docs/distribute.md).
+only, even when a manual run selects a tag. Credential-free npm validation tests a packed
+artifact on Linux, macOS and Windows; the first npm publication uses that tested tarball, not
+the separate default-off `CLI_PUBLISH_NPM` path. The workflow never pushes formula changes to
+app `main` or a Homebrew tap. Before tagging, reconcile and verify the public source mirror.
+Details: [`docs/distribute.md`](https://github.com/crumblessai/crumbless-cli/blob/main/docs/distribute.md).
 
 ---
 

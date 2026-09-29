@@ -1,8 +1,8 @@
 # AI Coding Tools — skill compatibility
 
-> **Hosted MCP is not deployed yet.** GitHub skill installation is independent of npm
-> publishing. For MCP, use the source-run stdio setup: the standalone CLI binary does not
-> include the deferred npm `crumbless-mcp` launcher.
+> **Hosted MCP is not deployed yet.** GitHub skill installation is independent of npm.
+> For local MCP use `npm install -g crumbless-cli` on Node.js 22+ and run `crumbless-mcp`,
+> or use source-run stdio with Bun. The standalone CLI binary does not include MCP.
 
 ## Publishable Agent Skill (recommended)
 

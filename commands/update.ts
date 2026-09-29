@@ -13,34 +13,24 @@ function runningPath(): string {
 }
 
 function detectInstallChannel(path: string): 'source' | 'homebrew' | 'npm' | 'binary' {
-  if (path.includes('/Cellar/') || path.includes('/homebrew/')) return 'homebrew';
-  if (path.includes('/node_modules/')) return 'npm';
-  try {
-    const here = dirname(fileURLToPath(import.meta.url));
-    if (existsSync(join(here, '..', '..', '.git'))) return 'source';
-  } catch {
-    // bundled entry may not expose a filesystem URL
+  const moduleUrl = import.meta.url;
+  const modulePath = moduleUrl.startsWith('file:') ? fileURLToPath(moduleUrl).replace(/\\/g, '/') : '';
+
+  // A global npm bin may be a symlink, including under a Homebrew Node prefix.
+  if ([path, modulePath].some(location => location.includes('/node_modules/'))) {
+    return 'npm';
+  }
+  if (path.includes('/Cellar/') || path.includes('/homebrew/')) {
+    return 'homebrew';
+  }
+  if (modulePath && existsSync(join(dirname(modulePath), '..', '..', '.git'))) {
+    return 'source';
   }
   return 'binary';
 }
 
 export async function cmdUpdate() {
   console.log(c.bold('\nAggiornamento Crumbless CLI…\n'));
-
-  const platform = process.platform;
-  const arch = process.arch;
-  let platformName: string;
-
-  if (platform === 'darwin') {
-    platformName = arch === 'arm64' ? 'macos-arm64' : 'macos-x64';
-  } else if (platform === 'linux') {
-    platformName = arch === 'arm64' ? 'linux-arm64' : 'linux-x64';
-  } else {
-    console.error(`Piattaforma non supportata: ${platform}-${arch}`);
-    process.exit(1);
-  }
-
-  console.log(`  Piattaforma: ${platformName}`);
 
   const selfPath = runningPath();
   const channel = detectInstallChannel(selfPath);
@@ -65,6 +55,21 @@ export async function cmdUpdate() {
     console.log(`  npm install -g crumbless-cli@latest\n`);
     return;
   }
+
+  const platform = process.platform;
+  const arch = process.arch;
+  let platformName: string;
+
+  if (platform === 'darwin') {
+    platformName = arch === 'arm64' ? 'macos-arm64' : 'macos-x64';
+  } else if (platform === 'linux') {
+    platformName = arch === 'arm64' ? 'linux-arm64' : 'linux-x64';
+  } else {
+    console.error(`Piattaforma non supportata: ${platform}-${arch}`);
+    process.exit(1);
+  }
+
+  console.log(`  Piattaforma: ${platformName}`);
 
   console.log('  Download in corso…');
 

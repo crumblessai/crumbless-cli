@@ -1,12 +1,11 @@
 # Crumbless MCP — setup & usage
 
-> **`mcp.crumbless.ai` is not deployed yet.** The code, the OAuth routes and the
-> Vercel build are all in this repo — the host simply has not been stood up. Until
-> it is, use **stdio** or **HTTP local** from a source checkout.
-> Do not send a Bearer token to that hostname before it resolves to us.
+> **`mcp.crumbless.ai` is not deployed yet.** Use local stdio from npm or a Bun
+> source checkout; local HTTP still runs from source. Do not send a Bearer token
+> to the hosted MCP address before its deployment is verified.
 >
-> The first standalone download contains the CLI only. The separate npm `crumbless-mcp`
-> launcher is deferred; installing the CLI binary does not install MCP source files.
+> The standalone CLI binary contains no MCP files. The npm package installs the
+> `crumbless-mcp` local stdio launcher on Node.js 22 or newer.
 
 
 Model Context Protocol server for Crumbless. Same HTTPS client and OAuth as the CLI.
@@ -40,7 +39,23 @@ OAuth resource metadata: `GET /.well-known/oauth-protected-resource`.
 
 ### Cursor — stdio (recommended locally)
 
-Clone the repo and run `bun install --frozen-lockfile`, then in Cursor MCP settings:
+Install from npm on Node.js 22 or newer, then configure Cursor:
+
+```bash
+npm install -g crumbless-cli
+crumbless login
+```
+
+```json
+{
+  "mcpServers": {
+    "crumbless": { "command": "crumbless-mcp" }
+  }
+}
+```
+
+Or clone the repo with Bun, run `bun install --frozen-lockfile`, and configure the
+source entry point by absolute path:
 
 ```json
 {
@@ -49,17 +64,6 @@ Clone the repo and run `bun install --frozen-lockfile`, then in Cursor MCP setti
       "command": "bun",
       "args": ["run", "/ABS/PATH/to/crumbless-cli/mcp/stdio.ts"]
     }
-  }
-}
-```
-
-After the separate npm package is published and installed, its launcher can be used on `PATH`
-(the standalone CLI binary does not provide it):
-
-```json
-{
-  "mcpServers": {
-    "crumbless": { "command": "crumbless-mcp" }
   }
 }
 ```

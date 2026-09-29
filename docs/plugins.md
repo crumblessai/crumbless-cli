@@ -2,8 +2,8 @@
 
 > **Hosted MCP is not deployed yet.** The skill is installable from GitHub, but the remote
 > configuration and submission steps below are preparation until hosting is verified.
-> The initial standalone CLI release does not include the npm `crumbless-mcp` launcher;
-> use the [source-run stdio setup](mcp.md) instead.
+> The standalone CLI binary does not include MCP. Use the npm `crumbless-mcp` local launcher
+> on Node.js 22+ or the [source-run stdio setup](mcp.md).
 
 The installable plugin lives in [`plugins/crumbless/`](../plugins/crumbless/). It bundles:
 

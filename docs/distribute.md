@@ -31,7 +31,7 @@ repository is its distribution mirror. Release automation runs in the **app repo
 | Value | Format |
 |-------|--------|
 | App source release tag | `cli-vX`, where `X` is a valid semantic version |
-| Embedded CLI and package version | `X` |
+| Embedded CLI, npm package and MCP version | `X` |
 | Public CLI release tag | `vX` |
 
 The public tag targets a commit resolved in the public repository. A private app commit is
@@ -92,28 +92,34 @@ tar -tzf dist/crumbless-linux-x64.tar.gz
 Use the matching executable on other supported hosts. Validation artifacts are not public
 releases. Publishing steps do not commit or push changes to app `main` or a Homebrew tap.
 
-## Deferred channels
+## npm package
 
-### npm
-
-npm publishing is **default-off**. The app Actions variable `CLI_PUBLISH_NPM` must explicitly be
-`true` before npm building/publishing is enabled. The retained token-based path also requires
-`NPM_TOKEN`; if it is intentionally enabled without that credential, preflight fails before any
-publication. Runtime environment variables cannot override this repository policy.
-
-Do not configure npm credentials for the GitHub-binaries-first release. An npm account with 2FA
-and trusted publishing is the preferred later setup, but it requires separate configuration.
-This change does not configure OIDC or claim that the npm package is published.
-
-The local npm bundle contains the CLI and the Node-based MCP launcher:
+With Node.js 22 or newer, npm installs both the CLI and local stdio MCP launcher on macOS,
+Linux and Windows:
 
 ```bash
-bun run build:npm
-node dist-npm/cli.js --help
+npm install -g crumbless-cli
+crumbless login
 ```
 
-These commands build locally; they do not publish. Until the npm channel is announced, use the
-standalone CLI or the [source-run MCP setup](mcp.md).
+Point your MCP host at the `crumbless-mcp` command after installation. It uses the same local
+OAuth session as the CLI; the [MCP guide](mcp.md) has host configuration. For updates use
+`npm install -g crumbless-cli@latest`; `crumbless update` prints that command for npm installs.
+The standalone binary still contains only `crumbless` and has no native Windows build.
+
+The credential-free `cli-npm.yml` workflow builds and packs outside Git once, records the
+source commit and SHA-256/SHA-512, and tests those exact tarball bytes on Linux with Node 22/24
+and macOS/Windows with Node 24. It verifies the file inventory, installed bin shims, CLI help
+and update guidance, MCP startup and clean shutdown without loading a real user profile.
+The first registry publication uses the reviewed tarball and a temporary credential after a
+successful post-merge validation run. Verify the public registry integrity and repeat an
+anonymous installation afterward.
+
+Automatic npm publishing remains **default-off**. `CLI_PUBLISH_NPM` is not enabled for this
+release; the retained token-based workflow path would also require `NPM_TOKEN`. This manual
+bootstrap does not set up trusted publishing, OIDC or automatic future npm releases.
+
+## Deferred channels
 
 ### Homebrew and hosted MCP
 
@@ -122,4 +128,4 @@ A tap repository, verified formula/checksums, and publishing setup are still req
 release workflow does not update the formula or push a tap automatically.
 
 Hosted MCP at `mcp.crumbless.ai` is not deployed yet. Its configuration examples are preparation,
-not evidence that the endpoint is available. Source-run stdio remains the documented alternative.
+not evidence that the endpoint is available. Local stdio via npm or source remains the alternative.

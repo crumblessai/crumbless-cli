@@ -1,12 +1,11 @@
 # Crumbless MCP — how to use it
 
-> **`mcp.crumbless.ai` is not deployed yet.** The code, the OAuth routes and the
-> Vercel build are all in this repo — the host simply has not been stood up. Until
-> it is, use **stdio** or **HTTP local** from a source checkout.
-> Do not send a Bearer token to that hostname before it resolves to us.
+> **`mcp.crumbless.ai` is not deployed yet.** The code and OAuth routes exist, but the
+> host has not been stood up. Use local stdio from npm or source; local HTTP still runs
+> from source. Do not send a Bearer token to that hostname before it resolves to us.
 >
-> The first standalone download contains the CLI only. The separate npm `crumbless-mcp`
-> launcher is deferred; installing the CLI binary does not install MCP source files.
+> The standalone CLI download contains no MCP files. The npm package installs the
+> separate `crumbless-mcp` local stdio launcher on Node.js 22 or newer.
 
 
 Crumbless exposes a [Model Context Protocol](https://modelcontextprotocol.io) server so coding agents
@@ -25,16 +24,25 @@ Crumbless API  (/api/v1/*)
 
 ### Option A — Local stdio (simplest)
 
-1. Install [Bun](https://bun.sh), clone the repo, and run `bun install --frozen-lockfile`.
-2. Authenticate from that source checkout:
+Install both commands from npm on Node.js 22 or newer:
 
 ```bash
-bun run cli.ts login
-# or use crumbless login if the standalone CLI is installed
-# or, after MCP is connected, call the `login` tool
+npm install -g crumbless-cli
+crumbless login
 ```
 
-3. Add to Cursor MCP config (absolute path required):
+Configure Cursor to start the installed local launcher:
+
+```json
+{
+  "mcpServers": {
+    "crumbless": { "command": "crumbless-mcp" }
+  }
+}
+```
+
+Alternatively, clone the source with [Bun](https://bun.sh), run `bun install --frozen-lockfile`,
+then configure Cursor with an absolute path to `mcp/stdio.ts`:
 
 ```json
 {
@@ -47,9 +55,8 @@ bun run cli.ts login
 }
 ```
 
-4. Restart Cursor / reload MCP. Call `list_brands`, then work with a brand `slug`.
-
-Session file (shared with the CLI): `~/.config/crumbless/session.json`.
+Restart Cursor / reload MCP. Call `list_brands`, then use a brand `slug`; call the `login`
+tool first if needed. The CLI and local MCP share `~/.config/crumbless/session.json`.
 
 ### Option B — Remote HTTP reference (after deployment)
 
@@ -151,20 +158,9 @@ Not an https or loopback URI: cursor://anysphere.cursor-mcp/oauth/callback
 
 **Workarounds (pick one):**
 
-1. **Prefer stdio locally** (recommended) — no remote OAuth handshake:
-
-```json
-{
-  "mcpServers": {
-    "crumbless": {
-      "command": "bun",
-      "args": ["run", "/ABS/PATH/to/crumbless-cli/mcp/stdio.ts"]
-    }
-  }
-}
-```
-
-Then call the `login` tool (or run `crumbless login` first).
+1. **Prefer local stdio** (recommended) — no remote OAuth handshake. After the npm
+   installation above, configure the host to run `crumbless-mcp`, or use the Bun source
+   configuration under Option A. Then call the `login` tool (or run `crumbless login` first).
 
 2. **Update Cursor** so MCP OAuth uses the loopback callback
    `http://localhost:8787/callback` (RFC 8252). That URI **is** accepted by Crumbless DCR.

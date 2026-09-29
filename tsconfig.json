@@ -9,6 +9,7 @@
     "resolveJsonModule": true,
     // Source is run directly by Bun, which resolves the `.ts` specifiers we import with.
     "allowImportingTsExtensions": true,
+    "allowJs": true,
     "noEmit": true,
     "types": ["bun"]
   },
