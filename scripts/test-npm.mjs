@@ -114,7 +114,7 @@ function npmCliPath() {
 }
 
 function temporaryDirectory() {
-  const root = mkdtempSync(join(tmpdir(), 'crumbless-npm-check-'));
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'crumbless-npm-check-')));
   // Both npm gitHead discovery and Node dependency lookup must be outside the checkout.
   for (let directory = root; ; directory = dirname(directory)) {
     assert.equal(existsSync(join(directory, '.git')), false, 'Temporary directory is inside Git');

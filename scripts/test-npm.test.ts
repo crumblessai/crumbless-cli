@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -24,8 +24,10 @@ function runnerUrl(dir: string) {
   const source = readFileSync(new URL('./test-npm.mjs', import.meta.url), 'utf8');
   expect(source.match(/^function runtimeEnvironment\(/gm)).toHaveLength(1);
   expect(source.match(/^async function runBin\(/gm)).toHaveLength(1);
+  expect(source.match(/^function temporaryDirectory\(/gm)).toHaveLength(1);
   const exposed = source.replace(/^function runtimeEnvironment\(/m, 'export function runtimeEnvironment(')
-    .replace(/^async function runBin\(/m, 'export async function runBin(');
+    .replace(/^async function runBin\(/m, 'export async function runBin(')
+    .replace(/^function temporaryDirectory\(/m, 'export function temporaryDirectory(');
   const runner = join(dir, 'runner.mjs');
   writeFileSync(runner, exposed);
   return pathToFileURL(runner).href;
@@ -113,6 +115,46 @@ describe('npm artifact contract', () => {
 });
 
 describe('npm smoke process isolation', () => {
+  test('canonicalizes an aliased temp directory without widening filesystem permissions', () => {
+    const dir = realpathSync(mkdtempSync(join(tmpdir(), 'crumbless-npm-realpath-test-')));
+    try {
+      const actual = join(dir, 'actual');
+      const alias = join(dir, 'alias');
+      const canary = join(dir, 'outside.txt');
+      mkdirSync(actual);
+      symlinkSync(actual, alias, 'junction');
+      writeFileSync(canary, 'synthetic outside file\n');
+      const code = `
+import { realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+const { temporaryDirectory, runtimeEnvironment } = await import(${JSON.stringify(runnerUrl(dir))});
+const root = temporaryDirectory();
+try {
+  const env = runtimeEnvironment(root, join(root, 'prefix'));
+  const main = join(root, 'main.cjs');
+  writeFileSync(main, 'try { require("node:fs").readFileSync(process.argv[2]); process.exitCode = 1; } catch (error) { if (error.code !== "ERR_ACCESS_DENIED") throw error; console.log("isolated"); }');
+  const child = spawnSync(join(root, 'runtime', process.platform === 'win32' ? 'node.exe' : 'node'), [main, ${JSON.stringify(canary)}], {
+    cwd: root, env, encoding: 'utf8', timeout: 5000
+  });
+  console.log(JSON.stringify({ root, canonical: realpathSync(root), status: child.status, stdout: child.stdout, stderr: child.stderr }));
+} finally {
+  rmSync(root, { recursive: true, force: true });
+}`;
+      const result = spawnSync('node', ['--input-type=module', '--eval', code], {
+        cwd: dir, env: { PATH: process.env.PATH ?? '', TMPDIR: alias, TMP: alias, TEMP: alias },
+        encoding: 'utf8', timeout: 10_000,
+      });
+      expect(result.error).toBeUndefined();
+      expect(result.signal).toBeNull();
+      expect(result.status).toBe(0);
+      const child = JSON.parse(result.stdout);
+      expect(child.root).toBe(child.canonical);
+      expect(child.status).toBe(0);
+      expect(child.stdout.trim()).toBe('isolated');
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
+
   test('honors the caller deadline instead of the default runtime deadline', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'crumbless-npm-deadline-test-'));
     try {
