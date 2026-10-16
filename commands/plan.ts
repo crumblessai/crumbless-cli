@@ -11,7 +11,7 @@ export async function cmdPlan(slug: string, opts: {
   clearProducts?: boolean;
 }) {
   const session = await loadSession();
-  if (!session) { console.error('Sessione scaduta o non trovata. Esegui: crumbless login'); process.exit(1); }
+  if (!session) { console.error('Session expired or not found. Run: crumbless login'); process.exit(1); }
 
   const action = opts.action ?? 'show';
 
@@ -31,7 +31,7 @@ export async function cmdPlan(slug: string, opts: {
     case 'replan':
       return replanWeek(session.access_token, slug, opts.week, opts.brief);
     default:
-      console.error(`Azione sconosciuta: ${action}`);
+      console.error(`Unknown action: ${action}`);
       printHelp();
       process.exit(1);
   }
@@ -39,28 +39,28 @@ export async function cmdPlan(slug: string, opts: {
 
 function printHelp() {
   console.log(`
-${c.bold('Azioni Piano Editoriale:')}
+${c.bold('Editorial plan actions:')}
 
-  ${c.green('show')}                    Mostra piano attivo (default)
+  ${c.green('show')}                    Show the active plan (default)
 
-  ${c.green('propose')}                 Genera primo piano editoriale
-    Per brand senza piano attivo
+  ${c.green('propose')}                 Generate the first editorial plan
+    For brands with no active plan
 
-  ${c.green('revise')}                  Richiedi revisione
-    --feedback "Voglio più behind-the-scenes"
+  ${c.green('revise')}                  Request a revision
+    --feedback "I want more behind-the-scenes"
 
-  ${c.green('approve')}                 Approva piano proposto
+  ${c.green('approve')}                 Approve the proposed plan
 
-  ${c.green('discard')}                 Scarta piano proposto
+  ${c.green('discard')}                 Discard the proposed plan
 
-  ${c.green('save-brief')}              Salva brief e/o prodotti per una settimana
-    --week 0                        Indice settimana (0-3)
-    --brief "Mostra il processo creativo"
-    --products "TKD Pt.1,INTRO S100"  Prodotti da featuring (nomi esatti, separati da virgola)
+  ${c.green('save-brief')}              Save a brief and/or products for a week
+    --week 0                        Week index (0-3)
+    --brief "Show the creative process"
+    --products "TKD Pt.1,INTRO S100"  Products to feature (exact names, comma-separated)
 
-  ${c.green('replan')}                  Rigenera una settimana
-    --week 0                        Indice settimana (0-3)
-    --brief "Dietro le quinte"      Brief obbligatorio
+  ${c.green('replan')}                  Regenerate a week
+    --week 0                        Week index (0-3)
+    --brief "Behind the scenes"      Brief required
 `);
 }
 
@@ -69,35 +69,35 @@ async function showPlan(token: string, slug: string) {
   const plan = data.plan as Record<string, unknown> | null;
   const proposed = data.proposed as Record<string, unknown> | null;
 
-  section('Piano Editoriale');
+  section('Editorial Plan');
 
   // ── Proposed plan (if any) ──
   if (proposed) {
-    console.log(c.yellow('\n  ⚠ PIANO PROPOSTO IN ATTESA'));
+    console.log(c.yellow('\n  ⚠ PROPOSED PLAN PENDING'));
     if (data.proposedFeedback) {
       console.log(`  Feedback: ${c.dim(data.proposedFeedback)}`);
     }
     const changes = proposed.changes_summary as string[] | undefined;
     if (changes?.length) {
-      console.log('  Modifiche:');
+      console.log('  Changes:');
       for (const ch of changes) console.log(`    • ${ch}`);
     }
-    console.log(`\n  ${c.dim('Usa:')} crumbless plan ${slug} approve  ${c.dim('per approvare')}`);
-    console.log(`  ${c.dim('Usa:')} crumbless plan ${slug} discard  ${c.dim('per scartare')}`);
+    console.log(`\n  ${c.dim('Run:')} crumbless plan ${slug} approve  ${c.dim('to approve')}`);
+    console.log(`  ${c.dim('Run:')} crumbless plan ${slug} discard  ${c.dim('to discard')}`);
     console.log();
   }
 
   // ── Active plan ──
   if (!plan) {
-    info('Nessun piano editoriale attivo.');
-    console.log(`\n  ${c.dim('Usa:')} crumbless plan ${slug} propose  ${c.dim('per generare il primo piano')}`);
+    info('No active editorial plan.');
+    console.log(`\n  ${c.dim('Run:')} crumbless plan ${slug} propose  ${c.dim('to generate the first plan')}`);
     console.log();
     return;
   }
 
-  console.log(`  Cadenza:     ${c.bold(String(plan.cadence ?? '—'))}`);
+  console.log(`  Cadence:     ${c.bold(String(plan.cadence ?? '—'))}`);
   if (data.currentWeek != null) {
-    console.log(`  Settimana:   ${c.green(String(data.currentWeek + 1))} di 4`);
+    console.log(`  Week:        ${c.green(String(data.currentWeek + 1))} of 4`);
   }
 
   // Voice
@@ -115,13 +115,13 @@ async function showPlan(token: string, slug: string) {
 
   // Strategy
   if (plan.strategy) {
-    console.log(`\n  ${c.dim('Strategia:')}`);
+    console.log(`\n  ${c.dim('Strategy:')}`);
     console.log(`  ${String(plan.strategy).slice(0, 300)}${String(plan.strategy).length > 300 ? '…' : ''}`);
   }
 
   // Weeks
   const weeks = (plan.weeks ?? []) as Record<string, unknown>[];
-  section(`Settimane (${weeks.length})`);
+  section(`Weeks (${weeks.length})`);
 
   for (let i = 0; i < weeks.length; i++) {
     const w = weeks[i];
@@ -132,12 +132,12 @@ async function showPlan(token: string, slug: string) {
     const status = String(w.status ?? 'planned');
     const brief = w.brief as string | null;
 
-    console.log(`\n  ${prefix} ${c.bold(`Settimana ${i + 1}`)} ${c.dim(`[${status}]`)}  ${theme}`);
+    console.log(`\n  ${prefix} ${c.bold(`Week ${i + 1}`)} ${c.dim(`[${status}]`)}  ${theme}`);
     if (focus) console.log(`    Focus: ${c.dim(focus.slice(0, 100))}`);
     if (brief) console.log(`    Brief: ${c.yellow(brief.slice(0, 100))}`);
     const weekProducts = w.products as string[] | null;
     if (weekProducts?.length) {
-      console.log(`    Prodotti: ${c.cyan(weekProducts.join(', '))}`);
+      console.log(`    Products: ${c.cyan(weekProducts.join(', '))}`);
     }
 
     // Content mix
@@ -153,57 +153,57 @@ async function showPlan(token: string, slug: string) {
   }
 
   // Commands
-  console.log(`\n  ${c.dim('Comandi:')}`);
-  console.log(`  crumbless plan ${slug} revise --feedback "..."   ${c.dim('→ richiedi revisione')}`);
-  console.log(`  crumbless plan ${slug} save-brief --week 0 --brief "..."  ${c.dim('→ salva brief')}`);
-  console.log(`  crumbless plan ${slug} replan --week 0 --brief "..."      ${c.dim('→ rigenera settimana')}`);
+  console.log(`\n  ${c.dim('Commands:')}`);
+  console.log(`  crumbless plan ${slug} revise --feedback "..."   ${c.dim('→ request a revision')}`);
+  console.log(`  crumbless plan ${slug} save-brief --week 0 --brief "..."  ${c.dim('→ save brief')}`);
+  console.log(`  crumbless plan ${slug} replan --week 0 --brief "..."      ${c.dim('→ regenerate week')}`);
 
   console.log();
 }
 
 async function proposePlan(token: string, slug: string) {
-  console.log(c.yellow('Generazione piano editoriale in corso…'));
+  console.log(c.yellow('Generating editorial plan…'));
   const result = await api.proposePlan(token, slug);
-  ok('Piano proposto. Usa `crumbless plan ' + slug + '` per vederlo e `crumbless plan ' + slug + ' approve` per attivarlo.');
+  ok('Plan proposed. Run `crumbless plan ' + slug + '` to view it and `crumbless plan ' + slug + ' approve` to activate it.');
 }
 
 async function revisePlan(token: string, slug: string, feedback?: string) {
   if (!feedback) {
-    console.error('--feedback è obbligatorio');
+    console.error('--feedback is required');
     process.exit(1);
   }
-  console.log(c.yellow('Revisione in corso…'));
+  console.log(c.yellow('Revising…'));
   await api.revisePlan(token, slug, feedback);
-  ok('Revisione proposta. Usa `crumbless plan ' + slug + '` per vederla.');
+  ok('Revision proposed. Run `crumbless plan ' + slug + '` to view it.');
 }
 
 async function approvePlan(token: string, slug: string) {
   await api.approvePlan(token, slug);
-  ok('Piano editoriale attivato.');
+  ok('Editorial plan activated.');
 }
 
 async function discardPlan(token: string, slug: string) {
   await api.discardPlan(token, slug);
-  ok('Piano proposto scartato.');
+  ok('Proposed plan discarded.');
 }
 
 async function saveBrief(token: string, slug: string, week?: number, brief?: string, products?: string, clearProducts?: boolean) {
-  if (week === undefined) { console.error('--week è obbligatorio (0-3)'); process.exit(1); }
-  if (!brief && !products && !clearProducts) { console.error('--brief, --products o --clear-products è obbligatorio'); process.exit(1); }
+  if (week === undefined) { console.error('--week is required (0-3)'); process.exit(1); }
+  if (!brief && !products && !clearProducts) { console.error('--brief, --products or --clear-products is required'); process.exit(1); }
   // --clear-products sends an explicit empty array; --products sends the parsed list.
   const productList = clearProducts ? [] : (products ? products.split(',').map(p => p.trim()).filter(Boolean) : undefined);
   await api.saveBrief(token, slug, week, brief ?? '', productList);
   const parts = [];
   if (brief) parts.push('brief');
-  if (clearProducts) parts.push('prodotti azzerati');
-  else if (productList?.length) parts.push(`${productList.length} prodotti`);
-  ok(`${parts.join(' + ')} per settimana ${week + 1}.`);
+  if (clearProducts) parts.push('products cleared');
+  else if (productList?.length) parts.push(`${productList.length} products`);
+  ok(`${parts.join(' + ')} for week ${week + 1}.`);
 }
 
 async function replanWeek(token: string, slug: string, week?: number, brief?: string) {
-  if (week === undefined) { console.error('--week è obbligatorio (0-3)'); process.exit(1); }
-  if (!brief) { console.error('--brief è obbligatorio'); process.exit(1); }
-  console.log(c.yellow(`Rigenerazione settimana ${week + 1}…`));
+  if (week === undefined) { console.error('--week is required (0-3)'); process.exit(1); }
+  if (!brief) { console.error('--brief is required'); process.exit(1); }
+  console.log(c.yellow(`Regenerating week ${week + 1}…`));
   await api.replanWeek(token, slug, week, brief);
-  ok(`Settimana ${week + 1} rigenerata.`);
+  ok(`Week ${week + 1} regenerated.`);
 }

@@ -1,20 +1,20 @@
 # API Reference
 
-Tutti gli endpoint sono sotto `/api/v1/` e richiedono autenticazione Bearer token.
+All endpoints live under `/api/v1/` and require Bearer token authentication.
 
-## Autenticazione
+## Authentication
 
 ```
 Authorization: Bearer <jwt_token>
 ```
 
-Il token viene ottenuto tramite il flow OAuth della CLI. Viene salvato in `~/.config/crumbless/session.json` e rinnovato automaticamente.
+The token is obtained through the CLI's OAuth flow. It is stored in `~/.config/crumbless/session.json` and refreshed automatically.
 
 ## Brand
 
 ### GET /api/v1/brands
 
-Lista tutti i brand dell'utente.
+List all of the user's brands.
 
 **Response:**
 ```json
@@ -36,7 +36,7 @@ Lista tutti i brand dell'utente.
 
 ### GET /api/v1/brands/:slug
 
-Dettaglio completo di un brand.
+Full details of a brand.
 
 **Response:**
 ```json
@@ -61,10 +61,10 @@ Dettaglio completo di un brand.
 
 ### GET /api/v1/brands/:slug/posts
 
-Lista post con filtro opzionale.
+List posts with an optional filter.
 
 **Query params:**
-- `status` (opzionale): `pending_user`, `approved`, `scheduled`, `published`, `failed`
+- `status` (optional): `pending_user`, `approved`, `scheduled`, `published`, `failed`
 
 **Response:**
 ```json
@@ -87,7 +87,7 @@ Lista post con filtro opzionale.
 
 ### POST /api/v1/brands/:slug/posts/:id/approve
 
-Approva e pubblica un singolo post.
+Approve and publish a single post.
 
 **Response:**
 ```json
@@ -96,7 +96,7 @@ Approva e pubblica un singolo post.
 
 ### POST /api/v1/brands/:slug/posts/approve-all
 
-Approva tutti i post pending.
+Approve all pending posts.
 
 **Response:**
 ```json
@@ -108,43 +108,43 @@ Approva tutti i post pending.
 }
 ```
 
-## Strategia
+## Strategy
 
 ### GET /api/v1/brands/:slug/editorial-plan
 
-Piano editoriale attivo e proposto.
+Active and proposed editorial plan.
 
 ### GET /api/v1/brands/:slug/weekly-plan
 
-Piano settimanale con seeds e quota.
+Weekly plan with seeds and quota.
 
 ### GET /api/v1/brands/:slug/gtm
 
-GTM Roadmap con fasi e KPI.
+GTM Roadmap with phases and KPIs.
 
 ### GET /api/v1/brands/:slug/voice
 
-Voice framework e regole per platform.
+Voice framework and per-platform rules.
 
 ## Analytics
 
 ### GET /api/v1/brands/:slug/analytics
 
-Analytics completi.
+Full analytics.
 
 ### GET /api/v1/brands/:slug/calendar?month=YYYY-MM
 
-Calendario mensile.
+Monthly calendar.
 
 ## Studio
 
 ### GET /api/v1/brands/:slug/studio
 
-Studio completo (brand kit, products, people, competitors, documents).
+Full Studio (brand kit, products, people, competitors, documents).
 
 ### PUT /api/v1/brands/:slug/studio/kit
 
-Aggiorna brand kit.
+Update the brand kit.
 
 **Body:**
 ```json
@@ -153,13 +153,13 @@ Aggiorna brand kit.
   "category": "...",
   "target_audience": "...",
   "brand_style": "...",
-  "language": "it"
+  "language": "en"
 }
 ```
 
 ### PUT /api/v1/brands/:slug/studio/colors
 
-Imposta colori brand.
+Set brand colors.
 
 **Body:**
 ```json
@@ -168,10 +168,10 @@ Imposta colori brand.
 
 ### POST /api/v1/brands/:slug/studio/people
 
-Crea persona (reale o AI).
+Create a person (real or AI).
 
-**Body (persona reale):** `consent: true` è obbligatorio — è l'attestazione di chi chiama, senza
-la quale la persona non viene creata (`400`).
+**Body (real person):** `consent: true` is required — it is the caller's attestation, without
+which the person is not created (`400`).
 ```json
 {
   "name": "Marco",
@@ -182,7 +182,7 @@ la quale la persona non viene creata (`400`).
 }
 ```
 
-**Body (persona AI):**
+**Body (AI person):**
 ```json
 {
   "name": "Sofia",
@@ -196,28 +196,28 @@ la quale la persona non viene creata (`400`).
 
 ### DELETE /api/v1/brands/:slug/studio/people/:id
 
-Elimina persona.
+Delete a person.
 
 ### POST /api/v1/brands/:slug/studio/documents
 
-Aggiungi nota o documento.
+Add a note or document.
 
 **Body:**
 ```json
 {
   "title": "Tone of voice",
-  "content_text": "Siamo amichevoli...",
+  "content_text": "We are friendly...",
   "kind": "note"
 }
 ```
 
 ### DELETE /api/v1/brands/:slug/studio/documents/:id
 
-Elimina documento.
+Delete a document.
 
 ### POST /api/v1/brands/:slug/studio/competitors
 
-Aggiungi competitor.
+Add a competitor.
 
 **Body:**
 ```json
@@ -225,21 +225,21 @@ Aggiungi competitor.
   "name": "RivalCo",
   "website": "rivalco.com",
   "kind": "direct",
-  "rationale": "Compete nel nostro settore"
+  "rationale": "Competes in our industry"
 }
 ```
 
 ### PUT /api/v1/brands/:slug/studio/competitors/:id
 
-Modifica competitor.
+Edit a competitor.
 
 ### DELETE /api/v1/brands/:slug/studio/competitors/:id
 
-Elimina competitor.
+Delete a competitor.
 
 ### POST /api/v1/brands/:slug/studio/competitors/research
 
-Ricerca competitor con AI.
+Research competitors with AI.
 
 **Response:**
 ```json
@@ -248,7 +248,7 @@ Ricerca competitor con AI.
 
 ### POST /api/v1/brands/:slug/studio/history/sync
 
-Sincronizza storico post dai social.
+Sync post history from social accounts.
 
 **Response:**
 ```json
@@ -259,13 +259,13 @@ Sincronizza storico post dai social.
 
 ### PUT /api/v1/brands/:slug/posts/:id
 
-Modifica un post.
+Edit a post.
 
 **Body:**
 ```json
 {
-  "caption": "Nuovo testo",
-  "image_prompt": "Un caffè artigianale",
+  "caption": "New text",
+  "image_prompt": "A craft coffee",
   "platforms": ["instagram", "facebook"],
   "content_type": "carousel",
   "slot": "2026-06-20T10:00:00Z",
@@ -275,11 +275,11 @@ Modifica un post.
 
 ### DELETE /api/v1/brands/:slug/posts/:id
 
-Elimina un post (solo status `pending_user`).
+Delete a post (only status `pending_user`).
 
 ### POST /api/v1/brands/:slug/posts/:id/reschedule
 
-Riprogramma un post.
+Reschedule a post.
 
 **Body:**
 ```json
@@ -288,13 +288,13 @@ Riprogramma un post.
 
 ### POST /api/v1/brands/:slug/posts/:id/publish
 
-Pubblica immediatamente un post.
+Publish a post immediately.
 
-## Strategia
+## Strategy
 
 ### POST /api/v1/brands/:slug/editorial-plan/update
 
-Modifica il piano editoriale.
+Edit the editorial plan.
 
 **Body:**
 ```json
@@ -303,22 +303,22 @@ Modifica il piano editoriale.
   "cadence": "5/week",
   "platform_mix": { "instagram": 0.6, "tiktok": 0.4 },
   "week_index": 0,
-  "week_theme": "Dietro le quinte",
-  "week_brief": "Mostra il processo creativo"
+  "week_theme": "Behind the scenes",
+  "week_brief": "Show the creative process"
 }
 ```
 
 ### POST /api/v1/brands/:slug/gtm/update
 
-Modifica il piano GTM.
+Edit the GTM plan.
 
 **Body:**
 ```json
 {
-  "objective": "Aumentare brand awareness",
+  "objective": "Increase brand awareness",
   "phase_index": 0,
-  "phase_name": "Lancio",
-  "phase_objective": "Raggiungere 1000 follower",
+  "phase_name": "Launch",
+  "phase_objective": "Reach 1000 followers",
   "platform_weights": { "instagram": 0.7, "tiktok": 0.3 },
   "pillars": ["educational", "behind-the-scenes"]
 }
@@ -326,33 +326,33 @@ Modifica il piano GTM.
 
 ### POST /api/v1/brands/:slug/voice/update
 
-Modifica il voice framework.
+Edit the voice framework.
 
 **Body:**
 ```json
 {
-  "mood": "energico",
+  "mood": "energetic",
   "tone": "friendly",
   "register": 40,
-  "emotion": "entusiasta",
-  "character": "amichevole",
+  "emotion": "enthusiastic",
+  "character": "friendly",
   "syntax": "short",
-  "platform_instructions": { "instagram": "Usa emoji con moderazione" },
-  "avoid": ["costoso", "economico"]
+  "platform_instructions": { "instagram": "Use emoji sparingly" },
+  "avoid": ["expensive", "cheap"]
 }
 ```
 
-## Prodotti
+## Products
 
 ### PUT /api/v1/brands/:slug/products/:id
 
-Modifica un prodotto.
+Edit a product.
 
 **Body:**
 ```json
 {
   "title": "Pizza Gourmet",
-  "description": "La nostra pizza signature",
+  "description": "Our signature pizza",
   "pricing": "€12",
   "featured": true
 }
@@ -360,33 +360,33 @@ Modifica un prodotto.
 
 ### DELETE /api/v1/brands/:slug/products/:id
 
-Elimina un prodotto.
+Delete a product.
 
-## Persone
+## People
 
 ### PUT /api/v1/brands/:slug/people/:id
 
-Modifica una persona.
+Edit a person.
 
 **Body:**
 ```json
 {
   "name": "Marco Rossi",
   "role": "CEO",
-  "description": "Fondatore",
+  "description": "Founder",
   "attributes": { "gender": "male", "ageRange": "36-50" }
 }
 ```
 
-## Errori
+## Errors
 
-Tutti gli endpoint restituiscono errori in questo formato:
+All endpoints return errors in this format:
 
 ```json
-{ "error": "Messaggio di errore" }
+{ "error": "Error message" }
 ```
 
-Codici HTTP:
-- `401` — Token mancante o invalido
-- `404` — Brand o risorsa non trovata
-- `500` — Errore interno del server
+HTTP codes:
+- `401` — Missing or invalid token
+- `404` — Brand or resource not found
+- `500` — Internal server error

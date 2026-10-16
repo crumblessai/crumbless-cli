@@ -1,6 +1,6 @@
 import { loadSession } from '../lib/auth.ts';
 import { api } from '../lib/api.ts';
-import { section, statusBadge, formatDate, c, table, info, ok, warn } from '../lib/display.ts';
+import { section, statusBadge, formatDate, formatPostQuota, c, table, info, ok, warn } from '../lib/display.ts';
 
 export async function cmdWeeklyPlan(slug: string, opts: {
   action?: string;
@@ -8,7 +8,7 @@ export async function cmdWeeklyPlan(slug: string, opts: {
   verbose?: boolean;
 }) {
   const session = await loadSession();
-  if (!session) { console.error('Sessione scaduta o non trovata. Esegui: crumbless login'); process.exit(1); }
+  if (!session) { console.error('Session expired or not found. Run: crumbless login'); process.exit(1); }
 
   const action = opts.action ?? 'show';
 
@@ -22,7 +22,7 @@ export async function cmdWeeklyPlan(slug: string, opts: {
     case 'render':
       return renderWeek(session.access_token, slug, opts.week, opts.verbose);
     default:
-      console.error(`Azione sconosciuta: ${action}`);
+      console.error(`Unknown action: ${action}`);
       printHelp();
       process.exit(1);
   }
@@ -30,37 +30,37 @@ export async function cmdWeeklyPlan(slug: string, opts: {
 
 function printHelp() {
   console.log(`
-${c.bold('Azioni Piano Settimanale:')}
+${c.bold('Weekly plan actions:')}
 
-  ${c.green('show')}                    Mostra piano settimanale (default)
-    --week N                        Numero settimana (default: corrente)
+  ${c.green('show')}                    Show the weekly plan (default)
+    --week N                        Week number (default: current)
 
-  ${c.green('plan')}                    Genera seeds per una settimana
-    --week N                        Numero settimana (0-3)
+  ${c.green('plan')}                    Generate seeds for a week
+    --week N                        Week number (0-3)
 
-  ${c.green('produce')}                 Produci tutti i seeds in post
-    --week N                        Numero settimana (0-3)
+  ${c.green('produce')}                 Produce all seeds into posts
+    --week N                        Week number (0-3)
 
-  ${c.green('render')}                  Genera le immagini di tutti i post della settimana
-    --week N                        Numero settimana (default: tutti i pending)
+  ${c.green('render')}                  Generate images for all posts of the week
+    --week N                        Week number (default: all pending)
 `);
 }
 
 async function showWeeklyPlan(token: string, slug: string, week?: number) {
   const data = await api.getWeeklyPlan(token, slug);
 
-  section('Piano Settimanale');
+  section('Weekly Plan');
 
   if (!data.plan) {
-    info('Nessun piano editoriale attivo.');
-    console.log(`\n  ${c.dim('Usa:')} crumbless plan ${slug} propose  ${c.dim('per generare il piano')}`);
+    info('No active editorial plan.');
+    console.log(`\n  ${c.dim('Run:')} crumbless plan ${slug} propose  ${c.dim('to generate the plan')}`);
     console.log();
     return;
   }
 
   // Week navigator
   const weekIdx = week ?? data.currentWeekIdx;
-  console.log('  Settimane:');
+  console.log('  Weeks:');
   const weekLine = data.plan.weeks.map((w, i) => {
     const isCurrent = i === weekIdx;
     return isCurrent ? c.green(`▶W${i + 1} ${w.theme.slice(0, 15)}`) : c.dim(`  W${i + 1} ${w.theme.slice(0, 15)}`);
@@ -70,12 +70,12 @@ async function showWeeklyPlan(token: string, slug: string, week?: number) {
   // Current week info
   const currentWeek = weekIdx != null ? data.plan.weeks[weekIdx] : null;
   if (currentWeek) {
-    console.log(`\n  ${c.bold(`Settimana ${weekIdx! + 1}:`)} ${currentWeek.theme}`);
+    console.log(`\n  ${c.bold(`Week ${weekIdx! + 1}:`)} ${currentWeek.theme}`);
   }
 
   // Posts
   if (data.posts.length) {
-    section('Post generati');
+    section('Generated posts');
     table(
       ['Platform', 'Slot', 'Status', 'Pillar', 'Caption'],
       data.posts.slice(0, 20).map(p => [
@@ -102,49 +102,48 @@ async function showWeeklyPlan(token: string, slug: string, week?: number) {
           String(s.angle ?? '—').slice(0, 50),
         ])
       );
-      console.log(`\n  ${c.dim('Usa:')} crumbless weekly-plan ${slug} produce --week ${weekIdx ?? 0}  ${c.dim('→ produci tutti')}`);
+      console.log(`\n  ${c.dim('Run:')} crumbless weekly-plan ${slug} produce --week ${weekIdx ?? 0}  ${c.dim('→ produce all')}`);
     }
   } else {
-    info('\n  Nessun seed per questa settimana.');
-    console.log(`  ${c.dim('Usa:')} crumbless weekly-plan ${slug} plan --week ${weekIdx ?? 0}  ${c.dim('→ genera seeds')}`);
+    info('\n  No seeds for this week.');
+    console.log(`  ${c.dim('Run:')} crumbless weekly-plan ${slug} plan --week ${weekIdx ?? 0}  ${c.dim('→ generate seeds')}`);
   }
 
   // Quota
-  const q = data.quota;
-  console.log(`\n  Quota: ${q.used}/${q.max} post questo mese`);
+  console.log(`\n  Quota: ${formatPostQuota(data.quota)}`);
 
   console.log();
 }
 
 async function planWeek(token: string, slug: string, week?: number) {
-  if (week === undefined) { console.error('--week è obbligatorio (0-3)'); process.exit(1); }
-  console.log(c.yellow(`Generazione seeds per settimana ${week + 1}…`));
+  if (week === undefined) { console.error('--week is required (0-3)'); process.exit(1); }
+  console.log(c.yellow(`Generating seeds for week ${week + 1}…`));
   const result = await api.planWeek(token, slug, week);
-  ok(`Seeds generati. Usa ` + c.bold(`crumbless weekly-plan ${slug}`) + ` per vederli.`);
+  ok(`Seeds generated. Run ` + c.bold(`crumbless weekly-plan ${slug}`) + ` to see them.`);
 }
 
 async function produceWeek(token: string, slug: string, week?: number) {
   // Get the draft
   const data = await api.getWeeklyPlan(token, slug);
-  if (!data.seeds) { warn('Nessun seed da produrre.'); return; }
+  if (!data.seeds) { warn('No seeds to produce.'); return; }
 
-  console.log(c.yellow('Produzione post in corso…'));
+  console.log(c.yellow('Producing posts…'));
   const result = await api.produceWeek(token, slug, data.seeds.id);
-  ok(`${result.produced} post prodotti.`);
+  ok(`${result.produced} posts produced.`);
 }
 
 async function renderWeek(token: string, slug: string, week?: number, verbose?: boolean) {
-  console.log(c.yellow('Generazione immagini in corso (review attivo)…'));
+  console.log(c.yellow('Generating images (review on)…'));
   const result = await api.renderWeek(token, slug, week);
-  if (!result.results.length) { info('Nessun post da renderizzare (immagini già presenti o solo text).'); return; }
+  if (!result.results.length) { info('No posts to render (images already present or text-only).'); return; }
   for (const r of result.results) {
     const label = r.product ? c.dim(` [${r.product.slice(0, 40)}]`) : '';
     if (r.ok) console.log(`  ${c.green('✓')}${label} ${r.url}`);
-    else console.log(`  ${c.red('✗')}${label} ${r.id}: ${r.error ?? 'errore'}`);
+    else console.log(`  ${c.red('✗')}${label} ${r.id}: ${r.error ?? 'error'}`);
     if (verbose && r.qc) {
       const tag = r.qc.pass ? c.green(`QC ${r.qc.score}/10`) : c.yellow(`QC ${r.qc.score}/10${r.qc.retried ? ' (retry)' : ''}`);
       console.log(`     ${tag}${r.qc.issues.length ? c.dim(` — ${r.qc.issues.join('; ')}`) : ''}`);
     }
   }
-  ok(`${result.rendered} immagini generate${result.failed ? `, ${result.failed} fallite` : ''}.`);
+  ok(`${result.rendered} images generated${result.failed ? `, ${result.failed} failed` : ''}.`);
 }

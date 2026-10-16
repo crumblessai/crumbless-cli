@@ -4,6 +4,8 @@
  */
 
 import { appUrl } from './config.ts';
+import type { GeoGeneration, GeoRecovery, GeoResultCursor } from '../../src/lib/geo-artifact.ts';
+import type { GeoApplyResult } from '../../src/lib/geo-apply.ts';
 
 async function request<T>(path: string, token: string, opts?: RequestInit): Promise<T> {
   // Resolved per call, not at import time: loadEnv() sets PUBLIC_APP_URL after the module
@@ -87,12 +89,18 @@ export type Post = {
   created_at: string;
 };
 
+export type PostQuotaView =
+  | { kind: 'open' }
+  | { kind: 'denied' | 'unavailable'; reason: string }
+  | { kind: 'resolved'; used: number; remaining: number; total: number;
+      admission: { allowed: boolean; reason: string } };
+
 export type EditorialPlanData = {
   plan: Record<string, unknown> | null;
   proposed: Record<string, unknown> | null;
   proposedFeedback: string | null;
   currentWeek: number | null;
-  quota: { used: number; remaining: number };
+  quota: PostQuotaView | { kind?: never; used: number; remaining: number };
 };
 
 export type WeeklyPlanData = {
@@ -105,7 +113,9 @@ export type WeeklyPlanData = {
   currentWeekIdx: number | null;
   posts: { id: string; platform: string | null; caption: string | null; status: string; slot: string | null; scheduled_for: string | null; pillar: string | null; format: string | null }[];
   seeds: { id: string; seeds: unknown; editorial_week: number | null } | null;
-  quota: { used: number; max: number };
+  quota: Exclude<PostQuotaView, { kind: 'resolved' }>
+    | (Extract<PostQuotaView, { kind: 'resolved' }> & { max: number })
+    | { kind?: never; used: number; max: number };
 };
 
 export type GtmData = {
@@ -201,6 +211,7 @@ export type WebArticle = {
   meta_title: string | null; meta_description: string | null;
   status: string; scheduled_for: string | null; published_at: string | null;
   source_initiative_id: string | null; created_at: string;
+  publication_revision: number;
 };
 
 /** Every scalar field the post editor can write. `media_url: null` clears the image (text-only). */
@@ -408,14 +419,26 @@ export const api = {
   getSeo: (t: string, slug: string) => get<SeoData>(`/api/v1/brands/${slug}/seo`, t),
 
   seoAction: (t: string, slug: string, body: { action: string; initiativeId?: string; guidance?: string }) =>
-    post<{ ok?: boolean; error?: string; grade?: string; initiatives?: number; added?: number; generated?: number; articleId?: string; techScore?: number | null }>(`/api/v1/brands/${slug}/seo`, t, body),
+    post<{ ok?: boolean; error?: string; grade?: string; initiatives?: number; added?: number; generated?: number; articleId?: string;
+      retainedResultIds?: string[]; warnings?: string[]; geoGeneration?: GeoGeneration; techScore?: number | null }>(`/api/v1/brands/${slug}/seo`, t, body),
 
   // ── GEO ───────────────────────────────────────────────────────────────
 
   getGeo: (t: string, slug: string) => get<GeoData>(`/api/v1/brands/${slug}/geo`, t),
 
   geoAction: (t: string, slug: string, action: 'audit' | 'fix') =>
-    post<{ ok?: boolean; techScore?: number | null; shareOfVoice?: number; generated?: number }>(`/api/v1/brands/${slug}/geo`, t, { action }),
+    post<{ ok?: boolean; techScore?: number | null; shareOfVoice?: number; generated?: number; geoGeneration?: GeoGeneration }>(`/api/v1/brands/${slug}/geo`, t, { action }),
+
+  geoResults: (t: string, slug: string, before?: GeoResultCursor) => {
+    const cursor = before ? `&before_id=${encodeURIComponent(before.id)}&before_at=${encodeURIComponent(before.created_at)}` : '';
+    return get<{ results: GeoRecovery[]; next: GeoResultCursor | null }>(`/api/v1/brands/${slug}/geo?results=1${cursor}`, t);
+  },
+
+  geoRecover: (t: string, slug: string, resultId: string) =>
+    post<{ geoGeneration: GeoGeneration }>(`/api/v1/brands/${slug}/geo`, t, { action: 'recover', resultId }),
+
+  geoApply: (t: string, slug: string, id: string, revision: number) =>
+    post<{ ok: boolean; geoApply: GeoApplyResult }>(`/api/v1/brands/${slug}/geo`, t, { action: 'apply', id, revision }),
 
   // ── Keywords ──────────────────────────────────────────────────────────
 
@@ -429,8 +452,8 @@ export const api = {
   getWeb: (t: string, slug: string, status?: string) =>
     get<{ articles: WebArticle[] }>(`/api/v1/brands/${slug}/web${status ? `?status=${status}` : ''}`, t),
 
-  webAction: (t: string, slug: string, body: { action: string; topic?: string; id?: string }) =>
-    post<{ ok?: boolean; articleId?: string; status?: string }>(`/api/v1/brands/${slug}/web`, t, body),
+  webAction: (t: string, slug: string, body: { action: string; topic?: string; id?: string; revision?: number }) =>
+    post<{ ok?: boolean; articleId?: string; status?: string; retainedResultIds?: string[]; warnings?: string[] }>(`/api/v1/brands/${slug}/web`, t, body),
 
   // ── Ads ───────────────────────────────────────────────────────────────
 
@@ -451,6 +474,8 @@ export const api = {
       };
       candidates: { platform: string; score: number; reason: string; caption: string | null }[];
       adAccounts: { id: string; platform: string; name: string | null; status: string; zernio_ad_account_id: string }[];
+      adsEnabled: boolean;
+      accessState: 'available' | 'denied' | 'unavailable';
     }>(`/api/v1/brands/${slug}/ads`, t),
 
   adsAction: (

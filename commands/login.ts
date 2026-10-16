@@ -1,4 +1,5 @@
 import { startBrowserLogin, passwordLogin, loadSession } from '../lib/auth.ts';
+import { bannerColor, Motion, showBanner } from '../lib/banner.ts';
 import { c, ok } from '../lib/display.ts';
 
 export type LoginOptions = { email?: string; password?: string; passwordStdin?: boolean };
@@ -16,52 +17,56 @@ function fail(message: string): never {
 }
 
 export async function cmdLogin(options: LoginOptions = {}) {
-  console.log(c.bold('\nLogin a Crumbless\n'));
+  console.log(c.bold('\nSign in to Crumbless\n'));
 
   // Check if already logged in
   const existing = await loadSession();
   if (existing) {
-    console.log(`  Già autenticato come: ${c.bold(existing.user.email)}`);
-    console.log(`  Sessione valida fino a: ${new Date(existing.expires_at * 1000).toLocaleDateString('it-IT')}`);
-    console.log(`\n  Per forzare il re-login, esegui: crumbless logout && crumbless login`);
+    console.log(`  Already signed in as: ${c.bold(existing.user.email)}`);
+    console.log(`  Session valid until: ${new Date(existing.expires_at * 1000).toLocaleDateString('en-GB')}`);
+    console.log(`\n  To sign in again, run: crumbless logout && crumbless login`);
     return;
   }
 
   if (options.password && options.passwordStdin) {
-    fail('Usa --password o --password-stdin, non entrambi');
+    fail('Use --password or --password-stdin, not both');
   }
   if (options.passwordStdin && !options.email) {
-    fail('--password-stdin richiede --email');
+    fail('--password-stdin requires --email');
   }
   if (options.email && !options.password && !options.passwordStdin) {
-    fail('--email richiede --password o --password-stdin (o niente flag: login via browser)');
+    fail('--email requires --password or --password-stdin (or no flags for browser sign-in)');
   }
 
   if (options.email) {
     const password = options.passwordStdin ? await readStdinPassword() : options.password;
     if (!password) {
-      fail('Password vuota su stdin');
+      fail('Empty password on stdin');
     }
     try {
       const session = await passwordLogin(options.email, password);
-      ok(`Autenticato come ${c.bold(session.user.email)}`);
+      ok(`Signed in as ${c.bold(session.user.email)}`);
     } catch (e) {
-      fail(`Login fallito: ${String(e)}`);
+      fail(`Login failed: ${String(e)}`);
     }
     return;
   }
 
-  console.log('  Il browser si aprirà automaticamente…');
-  console.log('  Accedi e premi "Autorizza" per completare.\n');
+  console.log('  The browser will open automatically…');
+  console.log('  Sign in and click "Authorize CLI" to finish.\n');
 
   try {
     const session = await startBrowserLogin((msg) => {
       console.log(`  ${msg}`);
     });
-    console.log('');
-    ok(`Autenticato come ${c.bold(session.user.email)}`);
+    // The one moment worth a flourish: the satellite makes a lap, then rests.
+    await showBanner({
+      color: bannerColor(c.level),
+      columns: process.stdout.columns ?? 80,
+      caption: [`Signed in as ${session.user.email}`, 'Next: crumbless brands']
+    }, Motion.Orbit);
   } catch (e) {
-    console.error(`\n  ${c.red('✗')} Login fallito: ${String(e)}`);
+    console.error(`\n  ${c.red('✗')} Login failed: ${String(e)}`);
     process.exit(1);
   }
 }

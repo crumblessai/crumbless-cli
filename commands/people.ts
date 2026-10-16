@@ -14,7 +14,7 @@ export async function cmdPeople(slug: string, opts: {
   id?: string;
 }) {
   const session = await loadSession();
-  if (!session) { console.error('Sessione scaduta o non trovata. Esegui: crumbless login'); process.exit(1); }
+  if (!session) { console.error('Session expired or not found. Run: crumbless login'); process.exit(1); }
 
   const action = opts.action ?? 'list';
   switch (action) {
@@ -25,7 +25,7 @@ export async function cmdPeople(slug: string, opts: {
     case 'remove':
       return removePerson(session.access_token, slug, opts.id);
     default:
-      console.error(`Azione sconosciuta: ${action}`);
+      console.error(`Unknown action: ${action}`);
       printHelp();
       process.exit(1);
   }
@@ -33,34 +33,34 @@ export async function cmdPeople(slug: string, opts: {
 
 function printHelp() {
   console.log(`
-${c.bold('Azioni Persone:')}
+${c.bold('People actions:')}
 
-  ${c.green('list')}                    Elenca le persone del brand (default)
+  ${c.green('list')}                    List the brand's people (default)
 
-  ${c.green('add')}                     Aggiunge una persona
-    --name "Andrea"               Nome (obbligatorio)
-    --gender female               Genere (female/male) — IMPORTANTE per le immagini
-    --ageRange "26-35"            Fascia d'età
-    --role "Founder"              Ruolo
-    --description "..."           Descrizione
-    --kind ai|real                ai = genera foto AI; real = persona reale (default real)
-    --consent                     Attesti di avere il consenso della persona reale (obbligatorio)
+  ${c.green('add')}                     Add a person
+    --name "Andrea"               Name (required)
+    --gender female               Gender (female/male) — important for images
+    --ageRange "26-35"            Age range
+    --role "Founder"              Role
+    --description "..."           Description
+    --kind ai|real                ai = generate AI photos; real = real person (default real)
+    --consent                     Confirm you have the real person's consent (required)
 
-  ${c.green('remove')}                  Rimuove una persona
-    --id <personId>               ID persona (da \`people list\`)
+  ${c.green('remove')}                  Remove a person
+    --id <personId>               Person ID (from \`people list\`)
 `);
 }
 
 async function listPeople(token: string, slug: string) {
   const studio = await api.getStudio(token, slug);
   const people = studio.people ?? [];
-  section(`Persone (${people.length})`);
+  section(`People (${people.length})`);
   if (!people.length) {
-    info('Nessuna persona. Aggiungine una con `crumbless people ' + slug + ' add --name "..." --gender female`.');
+    info('No people. Add one with `crumbless people ' + slug + ' add --name "..." --gender female`.');
     return;
   }
   table(
-    ['ID', 'Nome', 'Tipo', 'Ruolo', 'Foto'],
+    ['ID', 'Name', 'Kind', 'Role', 'Photos'],
     people.map(p => [
       p.id.slice(0, 8),
       p.name,
@@ -73,9 +73,9 @@ async function listPeople(token: string, slug: string) {
 }
 
 async function addPerson(token: string, slug: string, opts: { name?: string; role?: string; description?: string; gender?: string; ageRange?: string; kind?: string; consent?: boolean }) {
-  if (!opts.name) { console.error('--name è obbligatorio'); process.exit(1); }
+  if (!opts.name) { console.error('--name is required'); process.exit(1); }
   const kind = opts.kind === 'ai' ? 'ai' : 'real';
-  if (kind === 'ai') console.log(c.yellow('Generazione persona AI con foto in corso…'));
+  if (kind === 'ai') console.log(c.yellow('Generating AI person with photos…'));
   const result = await api.addPerson(token, slug, {
     name: opts.name,
     role: opts.role,
@@ -85,12 +85,12 @@ async function addPerson(token: string, slug: string, opts: { name?: string; rol
     kind,
     consent: opts.consent === true,
   });
-  ok(`Persona "${result.person.name}" aggiunta (${result.person.kind}).`);
-  if (kind === 'real') info('Persona reale senza foto: carica le foto dalla web app perché appaia nelle immagini generate.');
+  ok(`Person "${result.person.name}" added (${result.person.kind}).`);
+  if (kind === 'real') info('Real person has no photos. Upload photos in the web app so they appear in generated images.');
 }
 
 async function removePerson(token: string, slug: string, id?: string) {
-  if (!id) { console.error('--id è obbligatorio (vedi `people list`)'); process.exit(1); }
+  if (!id) { console.error('--id is required (see `people list`)'); process.exit(1); }
   await api.deletePerson(token, slug, id);
-  ok('Persona rimossa.');
+  ok('Person removed.');
 }

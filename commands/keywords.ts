@@ -6,24 +6,24 @@ export async function cmdKeywords(slug: string, opts: { action: string }) {
   const { access_token: t } = await requireSession();
 
   if (opts.action === 'refresh') {
-    info('Keyword research in corso (DataForSEO + AI, può richiedere 1-2 min)…');
+    info('Running keyword research (DataForSEO + AI, may take 1-2 min)…');
     const res = await api.refreshKeywords(t, slug);
-    ok(`Strategy rigenerata — ${res.keywords} keyword`);
+    ok(`Strategy regenerated — ${res.keywords} keyword`);
     return;
   }
-  if (opts.action !== 'show') { fail(`Azione sconosciuta: ${opts.action} (show, refresh)`); process.exit(1); }
+  if (opts.action !== 'show') { fail(`Unknown action: ${opts.action} (show, refresh)`); process.exit(1); }
 
   const { strategy, citations, updatedAt } = await api.getKeywords(t, slug);
 
   section('Keyword strategy');
-  if (!strategy) { info(`Nessuna strategy. Lancia: crumbless keywords ${slug} refresh\n`); return; }
+  if (!strategy) { info(`No strategy yet. Run: crumbless keywords ${slug} refresh\n`); return; }
 
   console.log(`  ${strategy.focusSummary}`);
-  console.log(`  ${c.dim(`aggiornata ${formatDate(updatedAt)}`)}\n`);
+  console.log(`  ${c.dim(`updated ${formatDate(updatedAt)}`)}\n`);
 
   const color = (o?: string) => o === 'high' ? c.green : o === 'medium' ? c.yellow : c.dim;
   table(
-    ['keyword', 'intent', 'volume', 'kd', 'opp.', 'azione'],
+    ['keyword', 'intent', 'volume', 'kd', 'opp.', 'action'],
     strategy.keywords.map((k) => [
       k.keyword.slice(0, 40),
       k.intent ?? '—',
@@ -35,9 +35,9 @@ export async function cmdKeywords(slug: string, opts: { action: string }) {
   );
 
   if (strategy.competitorGaps.length) {
-    section('Gap sui competitor');
+    section('Competitor gaps');
     for (const g of strategy.competitorGaps) console.log(`  ${c.bold(g.competitor)} — ${g.gap}`);
   }
-  if (citations.length) info(`\n${citations.length} fonti consultate`);
+  if (citations.length) info(`\n${citations.length} sources consulted`);
   console.log();
 }

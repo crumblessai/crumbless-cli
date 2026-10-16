@@ -4,11 +4,11 @@ import { section, c, info } from '../lib/display.ts';
 
 export async function cmdCalendar(slug: string, opts: { month?: string }) {
   const session = await loadSession();
-  if (!session) { console.error('Sessione scaduta o non trovata. Esegui: crumbless login'); process.exit(1); }
+  if (!session) { console.error('Session expired or not found. Run: crumbless login'); process.exit(1); }
 
   const data = await api.getCalendar(session.access_token, slug, opts.month);
 
-  section('Calendario');
+  section('Calendar');
   console.log(`  ${c.bold(data.monthLabel)}`);
   console.log();
 
@@ -23,7 +23,7 @@ export async function cmdCalendar(slug: string, opts: { month?: string }) {
   }
 
   // Calendar grid
-  const dayNames = ['Lu', 'Ma', 'Me', 'Gi', 'Ve', 'Sa', 'Do'];
+  const dayNames = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
   const colWidth = 14;
   console.log(dayNames.map(d => d.padEnd(colWidth)).join(''));
 
@@ -54,7 +54,7 @@ export async function cmdCalendar(slug: string, opts: { month?: string }) {
   // Upcoming
   const upcoming = data.posts.filter(p => !p.isDraft).slice(0, 7);
   if (upcoming.length) {
-    section('Prossimi post');
+    section('Upcoming posts');
     for (const p of upcoming) {
       const date = String(p.scheduled_for ?? p.slot ?? '').slice(0, 16);
       const cap = String(p.caption ?? '').slice(0, 45) + (String(p.caption ?? '').length > 45 ? '…' : '');

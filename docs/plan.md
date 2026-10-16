@@ -1,244 +1,244 @@
-# Piano Editoriale — Guida completa
+# Editorial Plan — Complete Guide
 
-Il piano editoriale è il cuore della strategia di contenuto. Definisce cosa pubblicare, quando, dove e con quale tono.
+The editorial plan is the core of the content strategy. It defines what to publish, when, where and in what tone.
 
-## Panoramica
+## Overview
 
-Il piano editoriale ha 3 livelli:
+The editorial plan has 3 levels:
 
 ```
-Strategia (piano editoriale)
-  └── Piano settimanale (seeds)
-       └── Contenuti (post)
+Strategy (editorial plan)
+  └── Weekly plan (seeds)
+       └── Content (posts)
 ```
 
-**Strategia** → definisce voice, cadenza, platform mix, 4 settimane con temi
-**Piano settimanale** → genera seeds (righe) per ogni settimana
-**Contenuti** → produce i seeds in post reali
+**Strategy** → defines voice, cadence, platform mix, 4 weeks with themes
+**Weekly plan** → generates seeds (rows) for each week
+**Content** → produces the seeds into real posts
 
-## Visualizzare il piano
+## View the plan
 
 ```bash
 crumbless plan my-brand
 ```
 
-Mostra:
-- Piano proposto (se presente) con le modifiche suggerite
-- Cadenza (3/week, 5/week, daily)
-- Settimana corrente
+Shows:
+- Proposed plan (if any) with the suggested changes
+- Cadence (3/week, 5/week, daily)
+- Current week
 - Voice (mood, tone, goal)
-- Platform mix con percentuali
-- Strategia completa
-- 4 settimane con tema, focus, content mix, rationale, brief
+- Platform mix with percentages
+- Full strategy
+- 4 weeks with theme, focus, content mix, rationale, brief
 
-## Lifecycle completo
+## Full lifecycle
 
-### 1. Generare il primo piano
+### 1. Generate the first plan
 
-Per brand senza piano attivo:
+For brands with no active plan:
 
 ```bash
 crumbless plan my-brand propose
 ```
 
-L'AI analizza il brand kit, i prodotti, lo storico post e i competitor per generare un piano a 4 settimane.
+The AI analyzes the brand kit, products, post history and competitors to generate a 4-week plan.
 
-### 2. Visualizzare e valutare
+### 2. View and evaluate
 
 ```bash
 crumbless plan my-brand
 ```
 
-Se c'è un piano proposto, mostra:
-- Le modifiche suggerite (`changes_summary`)
-- Il feedback originale (se era una revisione)
-- Il piano completo in anteprima
+If there is a proposed plan, it shows:
+- The suggested changes (`changes_summary`)
+- The original feedback (if it was a revision)
+- A preview of the full plan
 
-### 3. Approvare o scartare
+### 3. Approve or discard
 
 ```bash
-# Approva — il piano diventa attivo
+# Approve — the plan becomes active
 crumbless plan my-brand approve
 
-# Scarta — il piano viene rifiutato
+# Discard — the plan is rejected
 crumbless plan my-brand discard
 ```
 
-### 4. Richiedere una revisione
+### 4. Request a revision
 
-Se vuoi modificare il piano senza riscriverlo da zero:
-
-```bash
-crumbless plan my-brand revise --feedback "Voglio più behind-the-scenes e meno promozionale"
-```
-
-L'AI produce un nuovo piano proposto con le modifiche. Poi approvi o scarti.
-
-Puoi anche usare l'AI chat per feedback più naturali:
+If you want to change the plan without rewriting it from scratch:
 
 ```bash
-crumbless ai my-brand --message "Voglio più focus su Instagram e meno su TikTok"
-crumbless ai my-brand --message "Aumenta la frequenza a 5 post a settimana"
-crumbless ai my-brand --message "Aggiungi LinkedIn al platform mix"
+crumbless plan my-brand revise --feedback "I want more behind-the-scenes and less promotional content"
 ```
 
-### 5. Salvare un brief per una settimana
+The AI produces a new proposed plan with the changes. Then you approve or discard it.
 
-Ogni settimana può avere un brief utente che guida la generazione dei contenuti:
+You can also use the AI chat for more natural feedback:
 
 ```bash
-crumbless plan my-brand save-brief --week 0 --brief "Mostra il processo creativo del brand"
-crumbless plan my-brand save-brief --week 1 --brief "Focus sui prodotti nuovi"
-crumbless plan my-brand save-brief --week 2 --brief "Behind the scenes e persone del team"
-crumbless plan my-brand save-brief --week 3 --brief "User generated content e testimonianze"
+crumbless ai my-brand --message "I want more focus on Instagram and less on TikTok"
+crumbless ai my-brand --message "Increase the frequency to 5 posts a week"
+crumbless ai my-brand --message "Add LinkedIn to the platform mix"
 ```
 
-Il brief viene salvato senza rigenerare nulla.
+### 5. Save a brief for a week
 
-### 6. Rigenerare una settimana
-
-Se vuoi rigenerare una settimana specifica con un nuovo brief:
+Each week can have a user brief that guides content generation:
 
 ```bash
-crumbless plan my-brand replan --week 0 --brief "Dietro le quinte del brand"
+crumbless plan my-brand save-brief --week 0 --brief "Show the brand's creative process"
+crumbless plan my-brand save-brief --week 1 --brief "Focus on new products"
+crumbless plan my-brand save-brief --week 2 --brief "Behind the scenes and the team"
+crumbless plan my-brand save-brief --week 3 --brief "User generated content and testimonials"
 ```
 
-L'AI ricostruisce solo quella settimana, mantenendo le altre 3 invariate.
+The brief is saved without regenerating anything.
 
-### 7. Modificare inline via AI
+### 6. Regenerate a week
+
+To regenerate a specific week with a new brief:
 
 ```bash
-# Cambia tema settimana
-crumbless ai my-brand --message "Cambia il tema della settimana 2 a 'dietro le quinte'"
-
-# Cambia voice
-crumbless ai my-brand --message "Cambia il tone a friendly e casuale"
-
-# Cambia cadenza
-crumbless ai my-brand --message "Aumenta la frequenza a 5 post a settimana"
-
-# Cambia platform mix
-crumbless ai my-brand --message "Dai più peso a Instagram (60%) e meno a TikTok (40%)"
+crumbless plan my-brand replan --week 0 --brief "Behind the scenes of the brand"
 ```
 
-## Piano Settimanale (Seeds)
+The AI rebuilds only that week and leaves the other 3 unchanged.
 
-Una volta che il piano editoriale è attivo, ogni settimana ha dei "seeds" — righe che definiscono cosa pubblicare.
+### 7. Edit inline via the AI
 
-### Visualizzare i seeds
+```bash
+# Change a week's theme
+crumbless ai my-brand --message "Change the theme of week 2 to 'behind the scenes'"
+
+# Change voice
+crumbless ai my-brand --message "Change the tone to friendly and casual"
+
+# Change cadence
+crumbless ai my-brand --message "Increase the frequency to 5 posts a week"
+
+# Change platform mix
+crumbless ai my-brand --message "Give Instagram more weight (60%) and TikTok less (40%)"
+```
+
+## Weekly Plan (Seeds)
+
+Once the editorial plan is active, each week has "seeds" — rows that define what to publish.
+
+### View the seeds
 
 ```bash
 crumbless weekly-plan my-brand
 crumbless weekly-plan my-brand --week 2
 ```
 
-Mostra:
-- Week navigator (W1, W2, W3, W4 con tema)
-- Settimana corrente con tema
-- Post già generati con status
-- Seeds in attesa con platform, format, pillar, angle
-- Quota mensile
+Shows:
+- Week navigator (W1, W2, W3, W4 with theme)
+- Current week with theme
+- Already generated posts with status
+- Pending seeds with platform, format, pillar, angle
+- Monthly quota
 
-### Generare seeds per una settimana
+### Generate seeds for a week
 
 ```bash
 crumbless weekly-plan my-brand plan --week 0
 ```
 
-L'AI genera le righe (seeds) per la settimana, basandosi su:
-- Piano editoriale (tema, focus, content mix)
+The AI generates the rows (seeds) for the week, based on:
+- Editorial plan (theme, focus, content mix)
 - GTM phase (platform weights)
-- Prodotti e persone del brand
-- Brief utente (se presente)
+- The brand's products and people
+- User brief (if any)
 
-### Produrre i seeds in post
+### Produce seeds into posts
 
 ```bash
-# Produci tutti i seeds
+# Produce all seeds
 crumbless weekly-plan my-brand produce --week 0
 
-# Produci singolo seed via AI
-crumbless ai my-brand --message "Produci solo il primo seed della settimana"
+# Produce a single seed via the AI
+crumbless ai my-brand --message "Produce only the first seed of the week"
 ```
 
-Ogni seed diventa un post reale con caption, immagine e scheduling.
+Each seed becomes a real post with caption, image and scheduling.
 
-### Modificare i seeds via AI
+### Edit seeds via the AI
 
 ```bash
-# Cambia platform di un seed
-crumbless ai my-brand --message "Cambia il primo seed da Instagram a TikTok"
+# Change a seed's platform
+crumbless ai my-brand --message "Change the first seed from Instagram to TikTok"
 
-# Cambia format
-crumbless ai my-brand --message "Cambia il formato del secondo seed da post a carousel"
+# Change format
+crumbless ai my-brand --message "Change the second seed's format from post to carousel"
 
-# Aggiungi un seed
-crumbless ai my-brand --message "Aggiungi un reel per venerdì alle 18"
+# Add a seed
+crumbless ai my-brand --message "Add a reel for Friday at 6pm"
 
-# Rimuovi un seed
-crumbless ai my-brand --message "Rimuovi il seed del weekend"
+# Remove a seed
+crumbless ai my-brand --message "Remove the weekend seed"
 ```
 
-## Struttura del piano
+## Plan structure
 
-Ogni piano editoriale contiene:
+Each editorial plan contains:
 
-| Campo | Descrizione |
+| Field | Description |
 |-------|-------------|
-| `strategy` | Dichiarazione strategica (2-4 frasi) |
+| `strategy` | Strategy statement (2-4 sentences) |
 | `voice` | `{ mood, tone, goal, personality }` |
 | `cadence` | `3/week`, `5/week`, `daily` |
 | `platform_mix` | `[{ platform, share, role }]` |
-| `gtm` | Sezione go-to-market (stage, summary, platform_recs, plays) |
-| `weeks` | 4 settimane con theme, focus, content_mix, rationale, brief |
+| `gtm` | Go-to-market section (stage, summary, platform_recs, plays) |
+| `weeks` | 4 weeks with theme, focus, content_mix, rationale, brief |
 
-Ogni settimana:
+Each week:
 
-| Campo | Descrizione |
+| Field | Description |
 |-------|-------------|
-| `theme` | Tema della settimana |
-| `focus` | Focus specifico |
-| `content_mix` | `[{ type, count }]` — es. 2 post, 2 reel, 1 carousel |
-| `rationale` | Motivo della scelta |
-| `brief` | Brief utente (opzionale) |
+| `theme` | Week theme |
+| `focus` | Specific focus |
+| `content_mix` | `[{ type, count }]` — e.g. 2 posts, 2 reels, 1 carousel |
+| `rationale` | Why it was chosen |
+| `brief` | User brief (optional) |
 | `status` | `upcoming`, `planned`, `done` |
 
-## Stati del piano
+## Plan states
 
-| Stato | Significato |
-|-------|-------------|
-| `proposed` | In attesa di approvazione |
-| `active` | Piano corrente |
-| `superseded` | Sostituito da un nuovo piano |
-| `rejected` | Scartato |
+| State | Meaning |
+|-------|---------|
+| `proposed` | Awaiting approval |
+| `active` | Current plan |
+| `superseded` | Replaced by a newer plan |
+| `rejected` | Discarded |
 
-## Storico
+## History
 
-Ogni piano sostituito viene conservato. Puoi vedere lo storico con:
+Every replaced plan is kept. You can see the history with:
 
 ```bash
-crumbless ai my-brand --message "Mostrami lo storico dei piani editoriali"
+crumbless ai my-brand --message "Show me the editorial plan history"
 ```
 
-## Combinazione con altri comandi
+## Combining with other commands
 
 ```bash
-# 1. Configura il brand
+# 1. Set up the brand
 crumbless studio my-brand kit-update --about "..." --audience "..."
-crumbless studio my-brand add-note --text "Il nostro pubblico preferisce video brevi"
+crumbless studio my-brand add-note --text "Our audience prefers short videos"
 
-# 2. Definisci la strategia
+# 2. Define the strategy
 crumbless plan my-brand propose
 crumbless plan my-brand approve
 
-# 3. Genera i contenuti
+# 3. Generate the content
 crumbless weekly-plan my-brand plan --week 0
 crumbless weekly-plan my-brand produce --week 0
 
-# 4. Rivedi e approva
+# 4. Review and approve
 crumbless content my-brand --status pending_user
 crumbless approve my-brand --all
 
-# 5. Analizza i risultati
+# 5. Analyze the results
 crumbless analytics my-brand
 ```

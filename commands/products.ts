@@ -4,7 +4,7 @@ import { section, c, table, info, ok } from '../lib/display.ts';
 
 export async function cmdProducts(slug: string, opts: { action?: string }) {
   const session = await loadSession();
-  if (!session) { console.error('Sessione scaduta o non trovata. Esegui: crumbless login'); process.exit(1); }
+  if (!session) { console.error('Session expired or not found. Run: crumbless login'); process.exit(1); }
 
   const action = opts.action ?? 'list';
   switch (action) {
@@ -13,17 +13,17 @@ export async function cmdProducts(slug: string, opts: { action?: string }) {
     case 'sync':
       return syncProducts(session.access_token, slug);
     default:
-      console.error(`Azione sconosciuta: ${action}`);
-      console.log(`\n  ${c.green('list')}  Elenca i prodotti (default)\n  ${c.green('sync')}  Reimporta tutti i prodotti dal sito e-commerce\n`);
+      console.error(`Unknown action: ${action}`);
+      console.log(`\n  ${c.green('list')}  List products (default)\n  ${c.green('sync')}  Re-import all products from the e-commerce site\n`);
       process.exit(1);
   }
 }
 
 async function listProducts(token: string, slug: string) {
   const { products } = await api.listProducts(token, slug);
-  section(`Prodotti (${products.length})`);
+  section(`Products (${products.length})`);
   if (!products.length) {
-    info('Nessun prodotto. Usa `crumbless products ' + slug + ' sync` per importarli dal sito.');
+    info('No products. Run `crumbless products ' + slug + ' sync` to import them from the site.');
     return;
   }
   // Group by category for a readable overview.
@@ -33,7 +33,7 @@ async function listProducts(token: string, slug: string) {
     (byKind.get(k) ?? byKind.set(k, []).get(k)!).push(p);
   }
   table(
-    ['Categoria', 'Prezzo', 'Img', 'Prodotto'],
+    ['Category', 'Price', 'Img', 'Product'],
     products.map(p => [
       p.kind || '—',
       p.pricing ? `${p.pricing}` : '—',
@@ -42,12 +42,12 @@ async function listProducts(token: string, slug: string) {
     ])
   );
   const withImg = products.filter(p => p.imageCount > 0).length;
-  console.log(`\n  ${c.dim(`${withImg}/${products.length} con immagini · ${byKind.size} categorie`)}`);
+  console.log(`\n  ${c.dim(`${withImg}/${products.length} with images · ${byKind.size} categoriess`)}`);
   console.log();
 }
 
 async function syncProducts(token: string, slug: string) {
-  console.log(c.yellow('Reimportazione prodotti dal sito…'));
+  console.log(c.yellow('Re-importing products from the site…'));
   const result = await api.syncProducts(token, slug);
-  ok(`${result.synced} prodotti importati da ${result.platform}.`);
+  ok(`${result.synced} products imported from ${result.platform}.`);
 }

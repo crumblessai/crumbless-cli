@@ -20,8 +20,8 @@ export async function cmdPost(slug: string, postId: string, opts: Opts) {
   switch (action) {
     case 'show': return showPost(t, slug, postId);
     case 'edit': return editPost(t, slug, postId, opts);
-    case 'approve': return api.approvePost(t, slug, postId).then(() => ok('Post approvato e schedulato.'));
-    case 'reject': return api.deletePost(t, slug, postId).then(() => ok('Post eliminato.'));
+    case 'approve': return api.approvePost(t, slug, postId).then(() => ok('Post approved and scheduled.'));
+    case 'reject': return api.deletePost(t, slug, postId).then(() => ok('Post deleted.'));
     case 'publish': return publishNow(t, slug, postId);
     case 'reschedule': return reschedulePost(t, slug, postId, opts.scheduledFor);
     case 'render': return renderImage(t, slug, postId);
@@ -30,7 +30,7 @@ export async function cmdPost(slug: string, postId: string, opts: Opts) {
     case 'reorder': return reorder(t, slug, postId, opts);
     case 'video': return makeVideo(t, slug, postId, opts);
     default:
-      fail(`Azione sconosciuta: ${action}`);
+      fail(`Unknown action: ${action}`);
       printHelp();
       process.exit(1);
   }
@@ -38,57 +38,57 @@ export async function cmdPost(slug: string, postId: string, opts: Opts) {
 
 function printHelp() {
   console.log(`
-${c.bold('Azioni Post:')}
+${c.bold('Post actions:')}
 
-  ${c.green('show')}                    Dettaglio post — testo, media, slide del carosello
+  ${c.green('show')}                    Post details — text, media, carousel slides
 
-  ${c.green('edit')}                    Modifica i campi (nessun render, nessun credito)
+  ${c.green('edit')}                    Edit fields (no render, no credits)
     --caption "..."             Caption
-    --title "..."               Titolo (Reddit, carosello, link post)
-    --link "https://..."        URL del link post ("" per rimuoverlo)
-    --subreddit "r/..."         Subreddit di destinazione
-    --firstComment "..."        Primo commento (hashtag / CTA)
-    --imagePrompt "..."         Prompt immagine
-    --media "https://..."       Media URL ("" per renderlo text-only)
+    --title "..."               Title (Reddit, carousel, link post)
+    --link "https://..."        Link post URL ("" to remove it)
+    --subreddit "r/..."         Target subreddit
+    --firstComment "..."        First comment (hashtags / CTA)
+    --imagePrompt "..."         Image prompt
+    --media "https://..."       Media URL ("" to make it text-only)
     --format carousel           single_image | carousel | text_post | link_post | video
-    --platforms "ig,linkedin"   Piattaforme di cross-post
-    --platformCaption x="..."   Caption dedicata a una piattaforma (ripetibile)
-    --slot "2026-06-20T10:00"   Slot orario
-    --product "Nome"            Prodotto associato
+    --platforms "ig,linkedin"   Cross-post platforms
+    --platformCaption x="..."   Caption for one platform (repeatable)
+    --slot "2026-06-20T10:00"   Time slot
+    --product "Name"            Associated product
 
-  ${c.green('regenerate')}              Rigenera l'immagine ${c.dim('(post a immagine singola — costa un render)')}
-    --instruction "sfondo più caldo"
-    --prompt "..."              Prompt completo sostitutivo (invece del refine)
+  ${c.green('regenerate')}              Regenerate the image ${c.dim('(single-image posts — costs a render)')}
+    --instruction "warmer background"
+    --prompt "..."              Full replacement prompt (instead of refine)
 
-  ${c.green('slide')}                   Rigenera UNA slide del carosello ${c.dim('(costa un render)')}
-    --index 2                   Slide da modificare (0 = copertina)
-    --instruction "..."         Cosa cambiare
-    --prompt "..."              Prompt completo sostitutivo
+  ${c.green('slide')}                   Regenerate ONE carousel slide ${c.dim('(costs a render)')}
+    --index 2                   Slide to change (0 = cover)
+    --instruction "..."         What to change
+    --prompt "..."              Full replacement prompt
 
-  ${c.green('reorder')}                 Riordina / elimina slide ${c.dim('(nessun render)')}
-    --order "0,2,1"             Nuovo ordine per indice; ometti un indice per eliminarlo
+  ${c.green('reorder')}                 Reorder / delete slides ${c.dim('(no render)')}
+    --order "0,2,1"             New order by index; omit an index to delete it
 
-  ${c.green('video')}                   Anima la cover in un clip ${c.dim('(costa budget video del mese)')}
-    --duration 6                Secondi (1-15, default dal brand)
-    --script "..."              Battuta parlata/on-screen, tagliata sulla durata
-    --instruction "..."         Direzione del clip (camera, movimento, mood)
+  ${c.green('video')}                   Animate the cover into a clip ${c.dim('(uses the month\'s video budget)')}
+    --duration 6                Seconds (1-15, default from the brand)
+    --script "..."              Spoken/on-screen line, trimmed to the duration
+    --instruction "..."         Clip direction (camera, movement, mood)
     --aspectRatio 9:16          9:16 | 1:1 | 16:9 | 4:3 | 3:4 | 21:9
-    ${c.dim('Funziona anche per riprovare un video fallito rimasto foto.')}
+    ${c.dim('Also works to retry a failed video that stayed a photo.')}
 
-  ${c.green('render')}                  Genera l'immagine mancante dal prompt
-  ${c.green('approve')}                 Approva e schedula
-  ${c.green('publish')}                 Pubblica subito
-  ${c.green('reject')}                  Elimina (solo pending)
-  ${c.green('reschedule')}              Riprogramma  --scheduledFor "2026-06-20T10:00"
+  ${c.green('render')}                  Generate the missing image from the prompt
+  ${c.green('approve')}                 Approve and schedule
+  ${c.green('publish')}                 Publish now
+  ${c.green('reject')}                  Delete (pending only)
+  ${c.green('reschedule')}              Reschedule  --scheduledFor "2026-06-20T10:00"
 `);
 }
 
 async function showPost(t: string, slug: string, postId: string) {
   const s: PostState = await api.getPostMedia(t, slug, postId);
 
-  const kind = s.is_carousel ? `carosello · ${s.slide_count} slide`
+  const kind = s.is_carousel ? `carousel · ${s.slide_count} slides`
     : s.text_only ? (s.link_url ? 'link post' : 'text post')
-    : s.format === 'video' ? 'video' : 'immagine singola';
+    : s.format === 'video' ? 'video' : 'single image';
 
   console.log(`
 ${c.bold('Post')} ${c.dim(postId)}  ${c.cyan(kind)}
@@ -97,13 +97,13 @@ ${c.bold('Post')} ${c.dim(postId)}  ${c.cyan(kind)}
   Platform:    ${s.platform ?? '—'}${s.platforms?.length ? c.dim(` (+ ${s.platforms.join(', ')})`) : ''}
   Format:      ${s.format ?? '—'}${s.content_type ? c.dim(` / ${s.content_type}`) : ''}`);
 
-  if (s.title) console.log(`  Titolo:      ${s.title}`);
+  if (s.title) console.log(`  Title:       ${s.title}`);
   if (s.link_url) console.log(`  Link:        ${s.link_url}`);
   if (s.subreddit) console.log(`  Subreddit:   ${s.subreddit}`);
   console.log(`  Caption:     ${s.caption ?? c.dim('—')}`);
-  if (s.first_comment) console.log(`  1° commento: ${s.first_comment}`);
+  if (s.first_comment) console.log(`  1st comment: ${s.first_comment}`);
   if (!s.is_carousel) {
-    console.log(`  Media:       ${s.media_url ?? c.dim('— (nessuna immagine)')}`);
+    console.log(`  Media:       ${s.media_url ?? c.dim('— (no image)')}`);
     if (s.image_prompt) console.log(`  Prompt:      ${c.dim(s.image_prompt.slice(0, 120))}`);
   }
   console.log();
@@ -117,8 +117,8 @@ ${c.bold('Post')} ${c.dim(postId)}  ${c.cyan(kind)}
         (sl.image_prompt ?? '—').slice(0, 60)
       ])
     );
-    info(`\nModifica una slide: crumbless post ${slug} ${postId} slide --index 1 --instruction "..."`);
-    info(`Riordina:           crumbless post ${slug} ${postId} reorder --order "0,2,1"\n`);
+    info(`\nEdit a slide: crumbless post ${slug} ${postId} slide --index 1 --instruction "..."`);
+    info(`Reorder:      crumbless post ${slug} ${postId} reorder --order "0,2,1"\n`);
   }
 }
 
@@ -141,80 +141,80 @@ async function editPost(t: string, slug: string, postId: string, opts: Opts) {
   // --platformCaption x="testo", repeatable. No pairs → don't touch the column.
   if (opts.platformCaption?.length) {
     const overrides = parseKeyValuePairs(opts.platformCaption);
-    if (!overrides) { fail('--platformCaption vuole platform=testo (es. x="testo breve")'); process.exit(1); }
+    if (!overrides) { fail('--platformCaption expects platform=text (e.g. x="short text")'); process.exit(1); }
     patch.platform_captions = Object.keys(overrides).length ? overrides : null;
   }
 
   if (Object.keys(patch).length === 0) {
-    fail('Specifica almeno un campo da modificare');
+    fail('Specify at least one field to change');
     printHelp();
     process.exit(1);
   }
 
   await api.updatePost(t, slug, postId, patch);
-  ok(`Post aggiornato (${Object.keys(patch).join(', ')}).`);
+  ok(`Post updated (${Object.keys(patch).join(', ')}).`);
 }
 
 async function regenerate(t: string, slug: string, postId: string, opts: Opts) {
-  if (!opts.instruction && !opts.prompt) { fail('Serve --instruction "cosa cambiare" o --prompt "prompt completo"'); process.exit(1); }
-  info('Rigenerazione immagine in corso…');
+  if (!opts.instruction && !opts.prompt) { fail('--instruction "what to change" or --prompt "full prompt" is required'); process.exit(1); }
+  info('Regenerating image…');
   const r = await api.postMedia(t, slug, postId, { action: 'regenerate', instruction: opts.instruction, prompt: opts.prompt });
   if (r.error) { fail(r.error); process.exit(1); }
-  if (r.rendered) ok(`Immagine rigenerata: ${r.media_url}`);
-  else warn('Nessuna immagine prodotta — il prompt è stato comunque salvato.');
+  if (r.rendered) ok(`Image regenerated: ${r.media_url}`);
+  else warn('No image produced — the prompt was saved anyway.');
   if (r.notes) info(r.notes);
 }
 
 async function editSlide(t: string, slug: string, postId: string, opts: Opts) {
   const index = Number(opts.index);
-  if (!Number.isInteger(index) || index < 0) { fail('Serve --index <n> (0 = copertina)'); process.exit(1); }
-  if (!opts.instruction && !opts.prompt) { fail('Serve --instruction o --prompt'); process.exit(1); }
-  info(`Rigenerazione slide ${index} in corso…`);
+  if (!Number.isInteger(index) || index < 0) { fail('--index <n> is required (0 = cover)'); process.exit(1); }
+  if (!opts.instruction && !opts.prompt) { fail('--instruction or --prompt is required'); process.exit(1); }
+  info(`Regenerating slide ${index}…`);
   const r = await api.postMedia(t, slug, postId, { action: 'slide', index, instruction: opts.instruction, prompt: opts.prompt });
   if (r.error) { fail(r.error); process.exit(1); }
-  ok(r.rendered ? `Slide ${index} rigenerata.` : `Slide ${index}: prompt aggiornato, nessuna immagine prodotta.`);
+  ok(r.rendered ? `Slide ${index} regenerated.` : `Slide ${index}: prompt updated, no image produced.`);
 }
 
 async function reorder(t: string, slug: string, postId: string, opts: Opts) {
-  if (!opts.order) { fail('Serve --order "0,2,1" (ometti un indice per eliminare quella slide)'); process.exit(1); }
+  if (!opts.order) { fail('--order "0,2,1" is required (omit an index to delete that slide)'); process.exit(1); }
   const order = opts.order.split(',').map((s) => Number(s.trim()));
-  if (order.some((n) => !Number.isInteger(n) || n < 0)) { fail('--order vuole indici interi separati da virgola'); process.exit(1); }
+  if (order.some((n) => !Number.isInteger(n) || n < 0)) { fail('--order expects comma-separated integer indexes'); process.exit(1); }
   const r = await api.postMedia(t, slug, postId, { action: 'restructure', order });
   if (r.error) { fail(r.error); process.exit(1); }
-  ok(`Carosello riordinato — ${r.slide_count} slide.`);
+  ok(`Carousel reordered — ${r.slide_count} slides.`);
 }
 
 async function makeVideo(t: string, slug: string, postId: string, opts: Opts) {
   const duration = opts.duration === undefined ? undefined : Number(opts.duration);
   if (duration !== undefined && (!Number.isInteger(duration) || duration < 1 || duration > 15)) {
-    fail('--duration vuole un intero tra 1 e 15 secondi'); process.exit(1);
+    fail('--duration expects an integer between 1 and 15 seconds'); process.exit(1);
   }
-  info('Rendering del clip in corso — è la chiamata più costosa del motore, può richiedere qualche minuto…');
+  info('Rendering the clip — the most expensive call in the engine, may take a few minutes…');
   const r = await api.postMedia(t, slug, postId, {
     action: 'video', duration, script: opts.script,
     instruction: opts.instruction, aspectRatio: opts.aspectRatio
   });
   if (r.error) { fail(r.error); process.exit(1); }
-  ok(`Clip da ${r.duration_seconds}s allegato: ${r.media_url}`);
-  if (r.videos_left !== undefined) info(`Video rimasti questo mese: ${r.videos_left}`);
+  ok(`${r.duration_seconds}s clip attached: ${r.media_url}`);
+  if (r.videos_left !== undefined) info(`Videos left this month: ${r.videos_left}`);
 }
 
 async function publishNow(t: string, slug: string, postId: string) {
-  info('Pubblicazione in corso…');
+  info('Publishing…');
   await api.publishPost(t, slug, postId);
-  ok('Post pubblicato.');
+  ok('Post published.');
 }
 
 async function reschedulePost(t: string, slug: string, postId: string, scheduledFor?: string) {
-  if (!scheduledFor) { fail('--scheduledFor è obbligatorio (formato: 2026-06-20T10:00)'); process.exit(1); }
+  if (!scheduledFor) { fail('--scheduledFor is required (format: 2026-06-20T10:00)'); process.exit(1); }
   await api.reschedulePost(t, slug, postId, scheduledFor);
-  ok(`Post riprogrammato per ${scheduledFor}.`);
+  ok(`Post rescheduled for ${scheduledFor}.`);
 }
 
 async function renderImage(t: string, slug: string, postId: string) {
-  info('Generazione immagine in corso…');
+  info('Generating image…');
   const result = await api.renderPost(t, slug, postId);
-  if (result.url) ok(`Immagine generata: ${result.url}`);
-  else if (result.error) warn(`Immagine non generata: ${result.error}`);
-  else warn('Immagine non generata (potrebbe essere un post text-only).');
+  if (result.url) ok(`Image generated: ${result.url}`);
+  else if (result.error) warn(`Image not generated: ${result.error}`);
+  else warn('Image not generated (it may be a text-only post).');
 }

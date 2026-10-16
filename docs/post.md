@@ -1,112 +1,112 @@
-# Post — Guida all'editing
+# Post — Editing Guide
 
-Il comando `post` permette di gestire singoli post: modificare, approvare, pubblicare, riprogrammare, eliminare.
+The `post` command manages single posts: edit, approve, publish, reschedule, delete.
 
-## Visualizzare un post
+## View a post
 
 ```bash
 crumbless post my-brand <post-id>
 ```
 
-Mostra tutti i dettagli del post: platform, status, caption, pillar, format, slot, product.
+Shows all post details: platform, status, caption, pillar, format, slot, product.
 
-## Modificare un post
+## Edit a post
 
 ### Caption
 
 ```bash
-crumbless post my-brand <post-id> edit --caption "Nuovo testo della caption"
+crumbless post my-brand <post-id> edit --caption "New caption text"
 ```
 
-### Prompt immagine
+### Image prompt
 
 ```bash
-crumbless post my-brand <post-id> edit --imagePrompt "Un caffè artigianale su sfondo chiaro"
+crumbless post my-brand <post-id> edit --imagePrompt "A craft coffee on a light background"
 ```
 
-### Piattaforme
+### Platforms
 
 ```bash
 crumbless post my-brand <post-id> edit --platforms "instagram,facebook"
 ```
 
-### Tipo contenuto
+### Content type
 
 ```bash
 crumbless post my-brand <post-id> edit --contentType carousel
 ```
 
-### Data/ora
+### Date/time
 
 ```bash
 crumbless post my-brand <post-id> edit --slot "2026-06-20T10:00"
 ```
 
-### Prodotto associato
+### Associated product
 
 ```bash
 crumbless post my-brand <post-id> edit --product "Pizza Margherita"
 ```
 
-### Modifiche multiple
+### Multiple changes
 
 ```bash
 crumbless post my-brand <post-id> edit \
-  --caption "Nuovo testo" \
+  --caption "New text" \
   --platforms "instagram" \
   --slot "2026-06-20T10:00"
 ```
 
-## Approvare un post
+## Approve a post
 
 ```bash
 crumbless post my-brand <post-id> approve
 ```
 
-Approva il post e lo schedula per la pubblicazione tramite Zernio.
+Approves the post and schedules it for publishing through Zernio.
 
-## Pubblicare immediatamente
+## Publish immediately
 
 ```bash
 crumbless post my-brand <post-id> publish
 ```
 
-Pubblica il post subito, indipendentemente dallo scheduling.
+Publishes the post right away, regardless of its schedule.
 
-## Riprogrammare
+## Reschedule
 
 ```bash
 crumbless post my-brand <post-id> reschedule --scheduledFor "2026-06-20T10:00"
 ```
 
-Cancella lo scheduling esistente e programma il post per la nuova data.
+Cancels the existing schedule and schedules the post for the new date.
 
-## Eliminare un post
+## Delete a post
 
 ```bash
 crumbless post my-brand <post-id> reject
 ```
 
-Elimina il post. Funziona solo per post con status `pending_user`.
+Deletes the post. Works only for posts with status `pending_user`.
 
-## Uso con AI
+## Using the AI
 
-Tutte queste operazioni possono essere fatte anche tramite il comando `ai`:
+All of these operations can also be done through the `ai` command:
 
 ```bash
-# Modifica caption
-crumbless ai my-brand --message "Riscrivi la caption del post <id> in modo più breve"
+# Edit caption
+crumbless ai my-brand --message "Rewrite the caption of post <id> to be shorter"
 
-# Approva
-crumbless ai my-brand --message "Approva il post <id>"
+# Approve
+crumbless ai my-brand --message "Approve post <id>"
 
-# Riprogramma
-crumbless ai my-brand --message "Sposta il post <id> a domani alle 10"
+# Reschedule
+crumbless ai my-brand --message "Move post <id> to tomorrow at 10"
 ```
 
-## ID del post
+## Post ID
 
-L'ID del post si ottiene da:
-- `crumbless content my-brand` — lista tutti i post con ID
-- `crumbless ai my-brand --message "Quali sono gli ultimi post?"` — l'AI li elenca
-- Dashboard web — click su un post per vedere l'ID
+Get the post ID from:
+- `crumbless content my-brand` — lists all posts with their IDs
+- `crumbless ai my-brand --message "What are the latest posts?"` — the AI lists them
+- Web dashboard — click a post to see its ID

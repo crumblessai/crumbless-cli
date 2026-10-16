@@ -32,7 +32,7 @@ export async function cmdStudio(slug: string, opts: {
   id?: string;
 }) {
   const session = await loadSession();
-  if (!session) { console.error('Sessione scaduta o non trovata. Esegui: crumbless login'); process.exit(1); }
+  if (!session) { console.error('Session expired or not found. Run: crumbless login'); process.exit(1); }
 
   const action = opts.action ?? 'show';
 
@@ -62,7 +62,7 @@ export async function cmdStudio(slug: string, opts: {
     case 'sync-history':
       return syncHistory(session.access_token, slug);
     default:
-      console.error(`Azione sconosciuta: ${action}`);
+      console.error(`Unknown action: ${action}`);
       printHelp();
       process.exit(1);
   }
@@ -70,54 +70,54 @@ export async function cmdStudio(slug: string, opts: {
 
 function printHelp() {
   console.log(`
-${c.bold('Azioni Studio:')}
+${c.bold('Studio actions:')}
 
-  ${c.green('show')}                    Mostra lo studio completo (default)
+  ${c.green('show')}                    Show the full Studio (default)
 
-  ${c.green('kit-update')}              Aggiorna dati brand kit
-    --about "..."               Descrizione brand
-    --category "..."            Categoria
+  ${c.green('kit-update')}              Update brand kit data
+    --about "..."               Brand description
+    --category "..."            Category
     --audience "..."            Target audience
-    --style "..."               Stile visivo
-    --language "it"             Lingua post
+    --style "..."               Visual style
+    --language "en"             Post language
 
-  ${c.green('colors')}                 Imposta colori brand
-    --colors "#ff0000,#00ff00"  Lista hex separata da virgola
+  ${c.green('colors')}                 Set brand colors
+    --colors "#ff0000,#00ff00"  Comma-separated hex list
 
-  ${c.green('people-add')}             Aggiungi persona reale
-    --name "Nome"               Nome (obbligatorio)
-    --role "Ruolo"              Ruolo
-    --description "..."         Descrizione
+  ${c.green('people-add')}             Add a real person
+    --name "Name"               Name (required)
+    --role "Role"              Role
+    --description "..."         Description
 
-  ${c.green('people-generate')}        Genera persona AI
-    --name "Nome"               Nome (obbligatorio)
-    --role "Ruolo"              Ruolo
-    --gender female|male        Genere
-    --ageRange 26-35            Fascia età
-    --vibe professional|casual  Stile
+  ${c.green('people-generate')}        Generate an AI person
+    --name "Name"               Name (required)
+    --role "Role"              Role
+    --gender female|male        Gender
+    --ageRange 26-35            Age range
+    --vibe professional|casual  Style
 
-  ${c.green('people-delete')}          Elimina persona
-    --id <uuid>                 ID persona
+  ${c.green('people-delete')}          Delete a person
+    --id <uuid>                 Person ID
 
-  ${c.green('add-note')}               Aggiungi nota/conoscenza
-    --title "Titolo"            Titolo (default: "Note")
-    --text "Contenuto..."       Testo (obbligatorio)
+  ${c.green('add-note')}               Add a note/knowledge
+    --title "Title"            Title (default: "Note")
+    --text "Content..."        Text (required)
 
-  ${c.green('delete-doc')}             Elimina documento
-    --id <uuid>                 ID documento
+  ${c.green('delete-doc')}             Delete a document
+    --id <uuid>                 Document ID
 
-  ${c.green('add-competitor')}         Aggiungi competitor
-    --name "Nome"               Nome (obbligatorio)
-    --website "example.com"     Sito web
-    --compKind direct|indirect  Tipo
-    --rationale "..."           Motivo
+  ${c.green('add-competitor')}         Add a competitor
+    --name "Name"               Name (required)
+    --website "example.com"     Website
+    --compKind direct|indirect  Kind
+    --rationale "..."           Rationale
 
-  ${c.green('delete-competitor')}      Elimina competitor
-    --id <uuid>                 ID competitor
+  ${c.green('delete-competitor')}      Delete a competitor
+    --id <uuid>                 Competitor ID
 
-  ${c.green('research')}               Ricerca competitor con AI
+  ${c.green('research')}               Research competitors with AI
 
-  ${c.green('sync-history')}           Sincronizza storico post dai social
+  ${c.green('sync-history')}           Sync post history from social accounts
 `);
 }
 
@@ -138,31 +138,31 @@ async function showStudio(token: string, slug: string) {
   section('Brand Kit');
   const kit = data.kit as Record<string, unknown> | null;
   if (kit) {
-    if (kit.category) console.log(`  Categoria:     ${kit.category}`);
+    if (kit.category) console.log(`  Category:     ${kit.category}`);
     if (kit.about) console.log(`  About:         ${c.dim(String(kit.about).slice(0, 100))}${String(kit.about).length > 100 ? '…' : ''}`);
     if (kit.target_audience) console.log(`  Audience:      ${c.dim(String(kit.target_audience).slice(0, 100))}`);
-    if (kit.brand_style) console.log(`  Stile:         ${kit.brand_style}`);
-    if (kit.visual_style) console.log(`  Stile visivo:  ${kit.visual_style}`);
+    if (kit.brand_style) console.log(`  Style:        ${kit.brand_style}`);
+    if (kit.visual_style) console.log(`  Visual style: ${kit.visual_style}`);
   }
-  if (data.language) console.log(`  Lingua:        ${data.language}`);
+  if (data.language) console.log(`  Language:     ${data.language}`);
 
   // Colors
   const colors = (kit?.brand_colors as string[]) ?? [];
   if (colors.length) {
-    console.log(`  Colori:        ${colors.map(col => c.hex(col)(col)).join(' ')}`);
+    console.log(`  Colors:       ${colors.map(col => c.hex(col)(col)).join(' ')}`);
   }
 
   console.log();
 
   // Products
-  section(`Prodotti (${data.products.length})`);
+  section(`Products (${data.products.length})`);
   for (const p of data.products) {
     console.log(`  ${c.bold(p.title)}${p.pricing ? ` · ${p.pricing}` : ''}`);
   }
   console.log();
 
   // People
-  section(`Persone (${data.people.length})`);
+  section(`People (${data.people.length})`);
   for (const p of data.people) {
     const badge = p.kind === 'ai' ? c.cyan('🤖') : '👤';
     console.log(`  ${badge} ${c.bold(p.name)} — ${p.role ?? '—'}  ${c.dim(p.id.slice(0, 8))}`);
@@ -188,7 +188,7 @@ async function showStudio(token: string, slug: string) {
   // Platform instructions
   const instrEntries = Object.entries(data.platformInstructions).filter(([, v]) => v);
   if (instrEntries.length) {
-    section('Istruzioni per platform');
+    section('Per-platform instructions');
     for (const [plat, instr] of instrEntries) {
       console.log(`  ${c.bold(plat)}: ${c.dim(instr.slice(0, 80))}${instr.length > 80 ? '…' : ''}`);
     }
@@ -204,21 +204,21 @@ async function updateKit(token: string, slug: string, opts: { about?: string; ca
     brand_style: opts.style,
     language: opts.language,
   });
-  ok('Brand kit aggiornato.');
+  ok('Brand kit updated.');
 }
 
 async function setColors(token: string, slug: string, colorsStr?: string) {
   if (!colorsStr) {
-    console.error('Specifica i colori con --colors "#hex1,#hex2,..."');
+    console.error('Provide colors with --colors "#hex1,#hex2,..."');
     process.exit(1);
   }
   const colors = colorsStr.split(',').map(s => s.trim()).filter(Boolean);
   const result = await api.updateColors(token, slug, colors);
-  ok(`Colori aggiornati: ${result.colors.join(', ')}`);
+  ok(`Colors updated: ${result.colors.join(', ')}`);
 }
 
 async function addPerson(token: string, slug: string, opts: { name?: string; role?: string; description?: string; consent?: boolean }) {
-  if (!opts.name) { console.error('--name è obbligatorio'); process.exit(1); }
+  if (!opts.name) { console.error('--name is required'); process.exit(1); }
   const result = await api.addPerson(token, slug, {
     name: opts.name,
     role: opts.role,
@@ -226,12 +226,12 @@ async function addPerson(token: string, slug: string, opts: { name?: string; rol
     kind: 'real',
     consent: opts.consent === true,
   });
-  ok(`Persona aggiunta: ${result.person.name} (${result.person.id})`);
+  ok(`Person added: ${result.person.name} (${result.person.id})`);
 }
 
 async function generatePerson(token: string, slug: string, opts: { name?: string; role?: string; gender?: string; ageRange?: string; vibe?: string; description?: string }) {
-  if (!opts.name) { console.error('--name è obbligatorio'); process.exit(1); }
-  console.log(c.yellow('Generazione persona AI in corso (può richiedere qualche secondo)…'));
+  if (!opts.name) { console.error('--name is required'); process.exit(1); }
+  console.log(c.yellow('Generating AI person (may take a few seconds)…'));
   const result = await api.addPerson(token, slug, {
     name: opts.name,
     role: opts.role,
@@ -241,63 +241,63 @@ async function generatePerson(token: string, slug: string, opts: { name?: string
     vibe: opts.vibe,
     description: opts.description,
   });
-  ok(`Persona AI generata: ${result.person.name} (${result.person.id})`);
+  ok(`AI person generated: ${result.person.name} (${result.person.id})`);
 }
 
 async function deletePerson(token: string, slug: string, id?: string) {
-  if (!id) { console.error('--id è obbligatorio'); process.exit(1); }
+  if (!id) { console.error('--id is required'); process.exit(1); }
   await api.deletePerson(token, slug, id);
-  ok('Persona eliminata.');
+  ok('Person deleted.');
 }
 
 async function addNote(token: string, slug: string, opts: { title?: string; text?: string }) {
-  if (!opts.text) { console.error('--text è obbligatorio'); process.exit(1); }
+  if (!opts.text) { console.error('--text is required'); process.exit(1); }
   const result = await api.addDocument(token, slug, {
     title: opts.title ?? 'Note',
     content_text: opts.text,
     kind: 'note',
   });
-  ok(`Nota aggiunta: ${result.document.title} (${result.document.id})`);
+  ok(`Note added: ${result.document.title} (${result.document.id})`);
 }
 
 async function deleteDocument(token: string, slug: string, id?: string) {
-  if (!id) { console.error('--id è obbligatorio'); process.exit(1); }
+  if (!id) { console.error('--id is required'); process.exit(1); }
   await api.deleteDocument(token, slug, id);
-  ok('Documento eliminato.');
+  ok('Document deleted.');
 }
 
 async function addCompetitor(token: string, slug: string, opts: { name?: string; website?: string; compKind?: string; rationale?: string }) {
-  if (!opts.name) { console.error('--name è obbligatorio'); process.exit(1); }
+  if (!opts.name) { console.error('--name is required'); process.exit(1); }
   const result = await api.addCompetitor(token, slug, {
     name: opts.name,
     website: opts.website,
     kind: opts.compKind ?? 'direct',
     rationale: opts.rationale,
   });
-  ok(`Competitor aggiunto: ${result.competitor.name} (${result.competitor.id})`);
+  ok(`Competitor added: ${result.competitor.name} (${result.competitor.id})`);
 }
 
 async function deleteCompetitor(token: string, slug: string, id?: string) {
-  if (!id) { console.error('--id è obbligatorio'); process.exit(1); }
+  if (!id) { console.error('--id is required'); process.exit(1); }
   await api.deleteCompetitor(token, slug, id);
-  ok('Competitor eliminato.');
+  ok('Competitor deleted.');
 }
 
 async function researchCompetitors(token: string, slug: string) {
-  console.log(c.yellow('Ricerca competitor con AI in corso…'));
+  console.log(c.yellow('Researching competitors with AI…'));
   const result = await api.researchCompetitors(token, slug);
-  ok(`Trovati ${result.found} competitor, ${result.added} nuovi aggiunti.`);
+  ok(`Found ${result.found} competitors, ${result.added} new added.`);
 }
 
 async function syncHistory(token: string, slug: string) {
-  console.log(c.yellow('Sincronizzazione storico post…'));
+  console.log(c.yellow('Syncing post history…'));
   const result = await api.syncHistory(token, slug);
   if (result.noAccounts) {
-    warn('Nessun account social collegato.');
+    warn('No social accounts connected.');
   } else {
-    ok(`${result.synced} post sincronizzati.`);
+    ok(`${result.synced} posts synced.`);
     if (result.errors?.length) {
-      warn(`${result.errors.length} errori: ${result.errors.slice(0, 3).join(', ')}`);
+      warn(`${result.errors.length} errors: ${result.errors.slice(0, 3).join(', ')}`);
     }
   }
 }

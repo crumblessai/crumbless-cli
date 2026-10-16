@@ -4,24 +4,24 @@ import { section, statusBadge, formatDate, c, table, info, ok } from '../lib/dis
 
 export async function cmdContent(slug: string, opts: { status?: string; clear?: string }) {
   const session = await loadSession();
-  if (!session) { console.error('Sessione scaduta o non trovata. Esegui: crumbless login'); process.exit(1); }
+  if (!session) { console.error('Session expired or not found. Run: crumbless login'); process.exit(1); }
 
   // Bulk-clear takes priority when requested.
   if (opts.clear) {
     const validClear = ['pending_user', 'approved', 'scheduled', 'failed'];
     if (!validClear.includes(opts.clear)) {
-      console.error(`--clear "${opts.clear}" non valido. Usa: ${validClear.join(', ')}`);
+      console.error(`--clear "${opts.clear}" is not valid. Use: ${validClear.join(', ')}`);
       process.exit(1);
     }
     const res = await api.deletePostsByStatus(session.access_token, slug, opts.clear);
-    ok(`${res.deleted} post (${opts.clear}) eliminati.`);
+    ok(`${res.deleted} post (${opts.clear}) deleted.`);
     return;
   }
 
   const filter = opts.status ?? 'all';
   const validFilters = ['all', 'pending_user', 'approved', 'scheduled', 'published', 'failed'];
   if (!validFilters.includes(filter)) {
-    console.error(`Status "${filter}" non valido. Usa: ${validFilters.join(', ')}`);
+    console.error(`Invalid status "${filter}". Use: ${validFilters.join(', ')}`);
     process.exit(1);
   }
 
@@ -30,17 +30,17 @@ export async function cmdContent(slug: string, opts: { status?: string; clear?: 
   section('Content Library');
 
   const filterLabels: Record<string, string> = {
-    all: 'Tutti', pending_user: 'Pending', approved: 'Approved',
+    all: 'All', pending_user: 'Pending', approved: 'Approved',
     scheduled: 'Scheduled', published: 'Published', failed: 'Failed',
   };
-  console.log(`  Filtro: ${c.bold(filterLabels[filter] ?? filter)}`);
+  console.log(`  Filter: ${c.bold(filterLabels[filter] ?? filter)}`);
   console.log();
 
   if (!posts.length) {
-    info('Nessun contenuto trovato.');
+    info('No content found.');
   } else {
     table(
-      ['Platform', 'Slot', 'Status', 'Pillar', 'Prodotto', 'Caption'],
+      ['Platform', 'Slot', 'Status', 'Pillar', 'Product', 'Caption'],
       posts.map(p => [
         p.platform ?? '—',
         formatDate(p.slot || p.scheduled_for),

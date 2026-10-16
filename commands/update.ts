@@ -30,28 +30,28 @@ function detectInstallChannel(path: string): 'source' | 'homebrew' | 'npm' | 'bi
 }
 
 export async function cmdUpdate() {
-  console.log(c.bold('\nAggiornamento Crumbless CLI…\n'));
+  console.log(c.bold('\nUpdating Crumbless CLI…\n'));
 
   const selfPath = runningPath();
   const channel = detectInstallChannel(selfPath);
 
   if (channel === 'source') {
-    console.log('  Installazione da sorgente rilevata');
-    console.log(`\n  Per aggiornare:`);
+    console.log('  Source install detected');
+    console.log(`\n  To update:`);
     console.log(`  git pull && bun install\n`);
     return;
   }
 
   if (channel === 'homebrew') {
-    console.log('  Installazione Homebrew rilevata');
-    console.log(`\n  Per aggiornare:`);
+    console.log('  Homebrew install detected');
+    console.log(`\n  To update:`);
     console.log(`  brew update && brew upgrade crumbless\n`);
     return;
   }
 
   if (channel === 'npm') {
-    console.log('  Installazione npm rilevata');
-    console.log(`\n  Per aggiornare:`);
+    console.log('  npm install detected');
+    console.log(`\n  To update:`);
     console.log(`  npm install -g crumbless-cli@latest\n`);
     return;
   }
@@ -65,13 +65,13 @@ export async function cmdUpdate() {
   } else if (platform === 'linux') {
     platformName = arch === 'arm64' ? 'linux-arm64' : 'linux-x64';
   } else {
-    console.error(`Piattaforma non supportata: ${platform}-${arch}`);
+    console.error(`Unsupported platform: ${platform}-${arch}`);
     process.exit(1);
   }
 
-  console.log(`  Piattaforma: ${platformName}`);
+  console.log(`  Platform: ${platformName}`);
 
-  console.log('  Download in corso…');
+  console.log('  Downloading…');
 
   const url = `https://github.com/crumblessai/crumbless-cli/releases/latest/download/crumbless-${platformName}`;
   const binPath = selfPath;
@@ -80,12 +80,12 @@ export async function cmdUpdate() {
     const res = await fetch(url);
     if (!res.ok) {
       if (res.status === 404) {
-        console.error(`  ✗ Release non trovata per ${platformName}`);
+        console.error(`  ✗ Release not found for ${platformName}`);
         console.log(
-          `  Scarica manualmente da: https://github.com/crumblessai/crumbless-cli/releases`,
+          `  Download manually from: https://github.com/crumblessai/crumbless-cli/releases`,
         );
       } else {
-        console.error(`  ✗ Errore download: ${res.status}`);
+        console.error(`  ✗ Download error: ${res.status}`);
       }
       process.exit(1);
     }
@@ -95,11 +95,11 @@ export async function cmdUpdate() {
     chmodSync(tempPath, 0o755);
     renameSync(tempPath, binPath);
 
-    console.log(`\n  ${c.green('✓')} Crumbless CLI aggiornato!`);
-    console.log(`  Riavvia la CLI per usare la nuova versione.\n`);
+    console.log(`\n  ${c.green('✓')} Crumbless CLI updated!`);
+    console.log(`  Restart the CLI to use the new version.\n`);
   } catch (e) {
-    console.error(`  ✗ Errore: ${String(e)}`);
-    console.log(`\n  Aggiorna manualmente:`);
+    console.error(`  ✗ Error: ${String(e)}`);
+    console.log(`\n  Update manually:`);
     console.log(
       `  curl -sSL https://raw.githubusercontent.com/crumblessai/crumbless-cli/main/scripts/install.sh | bash\n`,
     );

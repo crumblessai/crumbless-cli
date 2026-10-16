@@ -88,15 +88,17 @@ export async function resolvePostId(token: string, slug: string, idOrPrefix: str
 }
 
 export async function resolveArticleId(token: string, slug: string, idOrPrefix: string): Promise<string> {
+  return (await resolveArticle(token, slug, idOrPrefix)).id;
+}
+
+export async function resolveArticle(token: string, slug: string, idOrPrefix: string) {
   const { articles } = await api.getWeb(token, slug, 'all');
   const match = resolveByPrefix(articles, idOrPrefix);
   if (!match.ok) {
     if (match.reason === 'ambiguous') {
-      throw new Error(
-        `Ambiguous article id prefix "${idOrPrefix}" (${match.count} matches). Use a longer prefix.`,
-      );
+      throw new Error(`Ambiguous article id prefix "${idOrPrefix}" (${match.count} matches). Use a longer prefix.`);
     }
     throw new Error(`No article found for id/prefix "${idOrPrefix}". List articles first.`);
   }
-  return match.item.id;
+  return match.item;
 }

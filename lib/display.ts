@@ -24,12 +24,33 @@ export function section(title: string) {
 export function formatDate(iso: string | null | undefined): string {
   if (!iso) return chalk.dim('—');
   const d = new Date(iso);
-  return d.toLocaleDateString('it-IT', { day: '2-digit', month: 'short' }) +
-    ' ' + d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) +
+    ' ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+}
+
+const QUOTA_UNAVAILABLE = 'unavailable';
+
+/** Preserve finite v1 aliases without turning missing or closed data into a balance. */
+export function formatPostQuota(value: unknown): string {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) { return QUOTA_UNAVAILABLE; }
+  const quota = value as Record<string, unknown>;
+  if (quota.kind === 'open') { return 'no limit'; }
+  if (quota.kind !== undefined && quota.kind !== 'resolved') { return QUOTA_UNAVAILABLE; }
+  const hasTotal = Object.hasOwn(quota, 'total');
+  const hasMax = Object.hasOwn(quota, 'max');
+  if (!Object.hasOwn(quota, 'used') || (!hasTotal && !hasMax)) { return QUOTA_UNAVAILABLE; }
+  if (hasTotal && hasMax && quota.total !== quota.max) { return QUOTA_UNAVAILABLE; }
+  const used = quota.used;
+  const total = hasTotal ? quota.total : quota.max;
+  if (typeof used !== 'number' || !Number.isSafeInteger(used) || used < 0 ||
+      typeof total !== 'number' || !Number.isSafeInteger(total) || total < 0) { return QUOTA_UNAVAILABLE; }
+  const admission = quota.admission;
+  const paused = admission && typeof admission === 'object' && 'allowed' in admission && admission.allowed === false;
+  return `${used}/${total} posts this month${paused ? ' (generation paused)' : ''}`;
 }
 
 export function autopilotBadge(enabled: boolean): string {
-  return enabled ? chalk.green('● autopilot') : chalk.dim('○ manuale');
+  return enabled ? chalk.green('● autopilot') : chalk.dim('○ manual');
 }
 
 export function statusBadge(status: string): string {

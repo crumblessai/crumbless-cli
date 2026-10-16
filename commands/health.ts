@@ -28,7 +28,7 @@ export async function cmdHealth() {
     const overall = data.status === 'ok'
       ? chalk.green.bold('● All systems operational')
       : chalk.red.bold('● Degraded');
-    console.log(`  ${overall}  ${info(`(${new Date(data.timestamp).toLocaleTimeString('it-IT')})`)}`);
+    console.log(`  ${overall}  ${info(`(${new Date(data.timestamp).toLocaleTimeString('en-GB')})`)}`);
     console.log();
 
     for (const svc of data.services) {
@@ -46,7 +46,7 @@ export async function cmdHealth() {
     console.log();
     if (data.status !== 'ok') process.exit(1);
   } catch (e) {
-    console.error(chalk.red('✗'), `Impossibile contattare ${url}`);
+    console.error(chalk.red('✗'), `Could not reach ${url}`);
     if (e instanceof Error) console.error(chalk.dim(`  ${e.message}`));
     process.exit(1);
   }

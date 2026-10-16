@@ -1,122 +1,122 @@
-# AI Chat — Guida
+# AI Chat — Guide
 
-Il comando `ai` ti permette di chattare con l'AI di Crumbless direttamente dalla CLI. Può fare tutto ciò che fa il chatbot nella dashboard web.
+The `ai` command lets you chat with the Crumbless AI straight from the CLI. It can do everything the chatbot in the web dashboard does.
 
-## Uso base
-
-```bash
-crumbless ai my-brand --message "Il tuo messaggio"
-```
-
-## Esempi per categoria
-
-### Analisi
+## Basic usage
 
 ```bash
-# Analizza i post
-crumbless ai my-brand --message "Analizza i miei ultimi 10 post e dimmi quali funzionano meglio"
-
-# Benchmark competitor
-crumbless ai my-brand --message "Confronta la mia strategia con i competitor"
-
-# Suggerimenti
-crumbless ai my-brand --message "Cosa posso migliorare nella mia strategia di contenuto?"
+crumbless ai my-brand --message "Your message"
 ```
 
-### Modifiche brand
+## Examples by category
+
+### Analysis
+
+```bash
+# Analyze posts
+crumbless ai my-brand --message "Analyze my last 10 posts and tell me which perform best"
+
+# Competitor benchmark
+crumbless ai my-brand --message "Compare my strategy with my competitors"
+
+# Suggestions
+crumbless ai my-brand --message "What can I improve in my content strategy?"
+```
+
+### Brand changes
 
 ```bash
 # Brand kit
-crumbless ai my-brand --message "Cambia la descrizione del brand in 'Ristorante fusion italiano'"
-crumbless ai my-brand --message "Aggiorna il target audience a 'giovani professionisti 25-35'"
+crumbless ai my-brand --message "Change the brand description to 'Italian fusion restaurant'"
+crumbless ai my-brand --message "Update the target audience to 'young professionals 25-35'"
 
-# Colori
-crumbless ai my-brand --message "Imposta i colori del brand a #7c5cff e #ffffff"
+# Colors
+crumbless ai my-brand --message "Set the brand colors to #7c5cff and #ffffff"
 
 # Voice
-crumbless ai my-brand --message "Cambia il tone a friendly e professionale"
-crumbless ai my-brand --message "Aggiungi 'costoso' alle parole vietate"
+crumbless ai my-brand --message "Change the tone to friendly and professional"
+crumbless ai my-brand --message "Add 'expensive' to the banned words"
 ```
 
-### Modifiche contenuto
+### Content changes
 
 ```bash
 # Caption
-crumbless ai my-brand --message "Riscrivi la caption dell'ultimo post in modo più breve"
-crumbless ai my-brand --message "Rendi la caption più emozionale"
+crumbless ai my-brand --message "Rewrite the last post's caption to be shorter"
+crumbless ai my-brand --message "Make the caption more emotional"
 
-# Approvazione
-crumbless ai my-brand --message "Approva tutti i post pending"
-crumbless ai my-brand --message "Approva il post con caption '...'"
+# Approval
+crumbless ai my-brand --message "Approve all pending posts"
+crumbless ai my-brand --message "Approve the post with caption '...'"
 
 # Scheduling
-crumbless ai my-brand --message "Sposta il prossimo post a lunedì alle 10"
-crumbless ai my-brand --message "Pubblica subito il post più recente"
+crumbless ai my-brand --message "Move the next post to Monday at 10"
+crumbless ai my-brand --message "Publish the most recent post now"
 ```
 
-### Strategia
+### Strategy
 
 ```bash
-# Piano editoriale
-crumbless ai my-brand --message "Cambia il tema della settimana 2 a 'dietro le quinte'"
-crumbless ai my-brand --message "Aumenta la frequenza a 5 post a settimana"
-crumbless ai my-brand --message "Aggiungi LinkedIn al platform mix"
+# Editorial plan
+crumbless ai my-brand --message "Change the theme of week 2 to 'behind the scenes'"
+crumbless ai my-brand --message "Increase the frequency to 5 posts a week"
+crumbless ai my-brand --message "Add LinkedIn to the platform mix"
 
 # GTM
-crumbless ai my-brand --message "Cambia l'obiettivo GTM a 'aumentare le vendite online'"
-crumbless ai my-brand --message "Aggiorna i KPI della fase corrente"
+crumbless ai my-brand --message "Change the GTM objective to 'grow online sales'"
+crumbless ai my-brand --message "Update the KPIs of the current phase"
 ```
 
 ### Studio
 
 ```bash
-# Competitor
-crumbless ai my-brand --message "Aggiungi competitor Notion e Asana"
-crumbless ai my-brand --message "Ricerca nuovi competitor"
+# Competitors
+crumbless ai my-brand --message "Add Notion and Asana as competitors"
+crumbless ai my-brand --message "Research new competitors"
 
-# Prodotti
-crumbless ai my-brand --message "Aggiorna il prezzo della Pizza Margherita a €14"
+# Products
+crumbless ai my-brand --message "Update the price of the Margherita Pizza to €14"
 
-# Persone
-crumbless ai my-brand --message "Aggiungi Marco come CEO del brand"
+# People
+crumbless ai my-brand --message "Add Marco as the brand's CEO"
 
-# Conoscenza
-crumbless ai my-brand --message "Aggiungi una nota: il nostro pubblico preferisce video brevi"
+# Knowledge
+crumbless ai my-brand --message "Add a note: our audience prefers short videos"
 ```
 
-## Pipe mode (per agenti AI)
+## Pipe mode (for AI agents)
 
-Quando usi la CLI da un agente AI o in un pipeline, usa `--pipe` per output raw:
+When you use the CLI from an AI agent or in a pipeline, use `--pipe` for raw output:
 
 ```bash
-# Input da pipe
-echo "Analizza i miei post" | crumbless ai my-brand --pipe
+# Input from a pipe
+echo "Analyze my posts" | crumbless ai my-brand --pipe
 
-# Output raw (senza formattazione)
-crumbless ai my-brand --message "Riassumi il brand" --pipe
+# Raw output (no formatting)
+crumbless ai my-brand --message "Summarize the brand" --pipe
 
-# In uno script
-response=$(crumbless ai my-brand --message "Quali sono i KPI?" --pipe)
+# In a script
+response=$(crumbless ai my-brand --message "What are the KPIs?" --pipe)
 echo "$response"
 ```
 
-## Come funziona internamente
+## How it works
 
-1. La CLI invia il messaggio a `POST /app/{slug}/chat`
-2. Il backend costruisce il system prompt con tutti i dati del brand
-3. L'AI (Gemini 3.5 Flash) risponde usando i suoi tools (read/write)
-4. La risposta viene streamata alla CLI
-5. Se l'AI esegue un'azione (es. modifica un post), i dati vengono aggiornati nel DB
+1. The CLI sends the message to `POST /app/{slug}/chat`
+2. The backend builds the system prompt with all the brand's data
+3. The AI (Gemini 3.5 Flash) replies using its tools (read/write)
+4. The reply is streamed back to the CLI
+5. If the AI performs an action (e.g. edits a post), the data is updated in the DB
 
-## Limiti
+## Limits
 
-- Le operazioni async (ricerca competitor, sync social, generazione persone AI) richiedono più tempo e possono non completarsi in una singola chiamata
-- Per operazioni complesse, usa i comandi CLI dedicati (`crumbless studio`, `crumbless post`, etc.)
-- L'AI ha accesso in lettura/scrittura a tutti i dati del brand
+- Async operations (competitor research, social sync, AI person generation) take longer and may not finish in a single call
+- For complex operations, use the dedicated CLI commands (`crumbless studio`, `crumbless post`, etc.)
+- The AI has read/write access to all of the brand's data
 
-## Suggerimenti
+## Tips
 
-- Sii specifico nei messaggi per risultati migliori
-- Puoi fare riferimento a post, prodotti, persone per nome
-- L'AI ricorda il contesto della conversazione (ultimi 50 messaggi)
-- Usa `crumbless ai my-brand --message "aiuto"` per vedere cosa può fare
+- Be specific in your messages for better results
+- You can refer to posts, products and people by name
+- The AI remembers the conversation context (last 50 messages)
+- Use `crumbless ai my-brand --message "help"` to see what it can do

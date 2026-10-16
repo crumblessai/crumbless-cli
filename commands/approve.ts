@@ -5,17 +5,17 @@ import { ok, warn, c, table } from '../lib/display.ts';
 
 export async function cmdApprove(slug: string, opts: { all?: boolean; dry?: boolean }) {
   const session = await loadSession();
-  if (!session) { console.error('Sessione scaduta o non trovata. Esegui: crumbless login'); process.exit(1); }
+  if (!session) { console.error('Session expired or not found. Run: crumbless login'); process.exit(1); }
 
   const posts = await api.getPosts(session.access_token, slug);
   const pending = posts.filter(p => p.status === 'pending_user');
 
   if (!pending.length) {
-    warn('Nessun post in attesa di approvazione.');
+    warn('No posts awaiting approval.');
     return;
   }
 
-  console.log(`\n${c.bold(slug)} — ${pending.length} post in pending:\n`);
+  console.log(`\n${c.bold(slug)} — ${pending.length} pending posts:\n`);
   table(
     ['#', 'Platform', 'Slot', 'Caption'],
     pending.map((p, i) => [
@@ -27,23 +27,23 @@ export async function cmdApprove(slug: string, opts: { all?: boolean; dry?: bool
   );
 
   if (opts.dry) {
-    warn('Dry run — nessun post approvato.');
+    warn('Dry run — no posts approved.');
     return;
   }
 
   if (!opts.all) {
-    console.log(`\n${c.dim('Usa --all per approvare tutti, --dry per vedere senza approvare.')}`);
+    console.log(`\n${c.dim('Use --all to approve everything, --dry to preview without approving.')}`);
     return;
   }
 
-  const spinner = ora('Approvazione in corso…').start();
+  const spinner = ora('Approving…').start();
   try {
     const result = await api.approveAll(session.access_token, slug);
     const done = result.results?.filter(r => r.ok).length ?? 0;
     const failedCount = result.results?.filter(r => !r.ok).length ?? 0;
     spinner.stop();
-    ok(`${done}/${pending.length} approvati${failedCount ? `, ${failedCount} falliti` : ''}.`);
+    ok(`${done}/${pending.length} approved${failedCount ? `, ${failedCount} failed` : ''}.`);
   } catch (e) {
-    spinner.fail(`Errore: ${String(e)}`);
+    spinner.fail(`Error: ${String(e)}`);
   }
 }

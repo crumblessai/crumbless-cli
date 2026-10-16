@@ -15,15 +15,25 @@ export type StoredSession = {
   user: { id: string; email: string };
 };
 
+/** The session on disk as it is: no network, no refresh, no clearing. */
+export function readStoredSession(): StoredSession | null {
+  try {
+    if (!existsSync(SESSION_FILE)) return null;
+    const stored = JSON.parse(readFileSync(SESSION_FILE, 'utf8')) as StoredSession;
+    return stored.refresh_token ? stored : null;
+  } catch {
+    return null;
+  }
+}
+
 // Reads the stored session. If the access_token is expired, transparently
 // refreshes it using the refresh_token (valid for weeks) and saves the new
 // tokens — so the user never has to login again unless they explicitly logout
 // or Supabase revokes the refresh token.
 export async function loadSession(): Promise<StoredSession | null> {
   try {
-    if (!existsSync(SESSION_FILE)) return null;
-    const stored = JSON.parse(readFileSync(SESSION_FILE, 'utf8')) as StoredSession;
-    if (!stored.refresh_token) return null;
+    const stored = readStoredSession();
+    if (!stored) return null;
 
     const stillValid = stored.expires_at && Date.now() / 1000 < stored.expires_at - 30;
     if (stillValid) return stored;
@@ -57,7 +67,7 @@ export async function loadSession(): Promise<StoredSession | null> {
 export async function requireSession(): Promise<StoredSession> {
   const s = await loadSession();
   if (!s) {
-    console.error('Sessione scaduta o non trovata. Esegui: crumbless login');
+    console.error('Session expired or not found. Run: crumbless login');
     process.exit(1);
   }
   return s;
@@ -70,7 +80,7 @@ export async function passwordLogin(email: string, password: string): Promise<St
   const sb = anonClient();
   const { data, error } = await sb.auth.signInWithPassword({ email, password });
   if (error || !data.session) {
-    throw new Error(error?.message ?? 'Credenziali non valide');
+    throw new Error(error?.message ?? 'Invalid credentials');
   }
   const stored: StoredSession = {
     access_token: data.session.access_token,
@@ -204,13 +214,13 @@ export async function startBrowserLogin(
   let timeoutId: ReturnType<typeof setTimeout> | undefined;
 
   try {
-    onStatus('Apertura browser per il login…');
+    onStatus('Opening the browser to sign in…');
     const { default: open } = await import('open');
     await open(loginUrl);
-    onStatus('Browser aperto — accedi e premi "Autorizza" per completare.');
+    onStatus('Browser opened — sign in and click "Authorize" to finish.');
 
     const timeout = new Promise<never>((_, reject) => {
-      timeoutId = setTimeout(() => reject(new Error('Timeout: nessun login nei 5 minuti')), 5 * 60 * 1000);
+      timeoutId = setTimeout(() => reject(new Error('Timeout: no sign-in within 5 minutes')), 5 * 60 * 1000);
     });
     const session = await Promise.race([settled, timeout]);
     return session;

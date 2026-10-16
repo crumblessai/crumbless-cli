@@ -3,6 +3,20 @@ import { loadSession } from '../lib/auth.ts';
 import { api } from '../lib/api.ts';
 import { ok, warn, c, table } from '../lib/display.ts';
 
+const ADS_HOLD_HINTS = {
+  ads_status_unconfirmed: 'No change was sent to the ad platform. Check and stop live ads in the ad platform.',
+  ads_metrics_unconfirmed: 'Ad metrics are not refreshed here. Check and stop live ads in the ad platform.'
+} as const;
+
+function failAds(error: unknown, spinner?: ReturnType<typeof ora>): never {
+  const message = String(error);
+  if (spinner) spinner.fail(message);
+  else console.error(message);
+  const hint = Object.entries(ADS_HOLD_HINTS).find(([code]) => message.includes(code))?.[1];
+  if (hint) warn(hint);
+  process.exit(1);
+}
+
 export async function cmdAds(
   slug: string,
   opts: {
@@ -28,20 +42,19 @@ export async function cmdAds(
 ) {
   const session = await loadSession();
   if (!session) {
-    console.error('Sessione scaduta o non trovata. Esegui: crumbless login');
+    console.error('Session expired or not found. Run: crumbless login');
     process.exit(1);
   }
   const token = session.access_token;
 
   if (opts.sync) {
-    const spinner = ora('Sync ad accounts + metrics…').start();
+    const spinner = ora('Checking ad accounts…').start();
     try {
       const r = await api.adsAction(token, slug, { action: 'sync' });
       spinner.stop();
-      ok(`Accounts: ${r.accounts ?? 0}, metrics: ${r.metrics ?? 0}`);
+      ok(`Accounts: ${r.accounts ?? 0}. Ad metrics are not refreshed here.`);
     } catch (e) {
-      spinner.fail(String(e));
-      process.exit(1);
+      failAds(e, spinner);
     }
     return;
   }
@@ -53,8 +66,7 @@ export async function cmdAds(
       spinner.stop();
       ok(`Created ${r.created ?? 0} proposals from ${r.candidates ?? 0} candidates`);
     } catch (e) {
-      spinner.fail(String(e));
-      process.exit(1);
+      failAds(e, spinner);
     }
     return;
   }
@@ -71,8 +83,7 @@ export async function cmdAds(
       spinner.stop();
       ok(`Live on Zernio: ${r.zernioAdId}`);
     } catch (e) {
-      spinner.fail(String(e));
-      process.exit(1);
+      failAds(e, spinner);
     }
     return;
   }
@@ -95,15 +106,18 @@ export async function cmdAds(
       spinner.stop();
       ok(opts.ad ? `Creative ${opts.ad} → ${r.next}` : `Campaign ${id} → ${r.next}`);
     } catch (e) {
-      spinner.fail(String(e));
-      process.exit(1);
+      failAds(e, spinner);
     }
     return;
   }
 
   if (opts.reject) {
-    await api.adsAction(token, slug, { action: 'reject', campaignId: opts.reject });
-    ok('Rejected');
+    try {
+      await api.adsAction(token, slug, { action: 'reject', campaignId: opts.reject });
+      ok('Local proposal rejected; no ad-platform change made.');
+    } catch (e) {
+      failAds(e);
+    }
     return;
   }
 
@@ -116,8 +130,7 @@ export async function cmdAds(
         `Copy ${r.id} (${r.copiedCampaignId}) created paused — approve with: crumbless ads ${slug} --approve ${r.id}`
       );
     } catch (e) {
-      spinner.fail(String(e));
-      process.exit(1);
+      failAds(e, spinner);
     }
     return;
   }
@@ -129,15 +142,14 @@ export async function cmdAds(
       spinner.stop();
       ok('Deleted (cancelled on platform + history kept)');
     } catch (e) {
-      spinner.fail(String(e));
-      process.exit(1);
+      failAds(e, spinner);
     }
     return;
   }
 
   if (opts.create) {
     if (!opts.name || !opts.headline) {
-      warn('Serve --name e --headline per create');
+      warn('--name and --headline are required for create');
       process.exit(1);
     }
     const spinner = ora('Creating standalone proposal…').start();
@@ -154,10 +166,9 @@ export async function cmdAds(
         budgetAmount: opts.budget ? Number(opts.budget) : 25
       });
       spinner.stop();
-      ok(`Proposal ${r.id} — approve with: crumbless ads ${slug} --approve ${r.id}`);
+      ok(`Proposal ${r.id} saved. Launching is temporarily unavailable.`);
     } catch (e) {
-      spinner.fail(String(e));
-      process.exit(1);
+      failAds(e, spinner);
     }
     return;
   }
@@ -168,14 +179,23 @@ export async function cmdAds(
     const data = await api.getAds(token, slug);
     spinner.stop();
     console.log(`\n${c.bold(slug)} — ads\n`);
+    const canCreate = data.adsEnabled === true && data.accessState === 'available';
+    if (data.accessState === 'denied') {
+      warn('Ads access is unavailable for this brand. Saved campaigns and accounts remain visible.');
+    } else if (!canCreate) {
+      warn('Ads access could not be checked. Saved campaigns and accounts remain visible. Try again.');
+    }
+    if (data.summary.campaigns.length) {
+      warn('Saved campaign status and metrics are not live provider data. Check and stop live ads in the ad platform.');
+    }
     console.log(
-      `Spend ${data.summary.totals.spend.toFixed(2)} · Imp ${data.summary.totals.impressions} · Clicks ${data.summary.totals.clicks} · Active ${data.summary.totals.active} · Proposed ${data.summary.totals.proposed}\n`
+      `Saved spend ${data.summary.totals.spend.toFixed(2)} · Recorded imp ${data.summary.totals.impressions} · Recorded clicks ${data.summary.totals.clicks} · Stored as active ${data.summary.totals.active} · Proposed ${data.summary.totals.proposed}\n`
     );
 
     if (data.adAccounts?.length) {
       console.log(c.bold('Ad accounts'));
       table(
-        ['Platform', 'Name', 'Status'],
+        ['Platform', 'Name', 'Saved status'],
         data.adAccounts.map((a) => [a.platform, a.name ?? a.zernio_ad_account_id, a.status])
       );
       console.log('');
@@ -184,7 +204,7 @@ export async function cmdAds(
     if (data.summary.campaigns.length) {
       console.log(c.bold('Campaigns'));
       table(
-        ['ID', 'Status', 'Type', 'Platform', 'Budget', 'Name'],
+        ['ID', 'Saved status', 'Type', 'Platform', 'Budget', 'Name'],
         data.summary.campaigns.map((c) => [
           c.id.slice(0, 8),
           c.status,
@@ -194,11 +214,13 @@ export async function cmdAds(
           c.name.slice(0, 40)
         ])
       );
+    } else if (canCreate) {
+      warn('No campaigns. Try: crumbless ads <slug> --propose');
     } else {
-      warn('Nessuna campagna. Prova: crumbless ads <slug> --propose');
+      warn('No saved campaigns.');
     }
 
-    if (data.candidates?.length) {
+    if (canCreate && data.candidates?.length) {
       console.log(`\n${c.bold('Boost candidates')}`);
       table(
         ['Platform', 'Score', 'Reason'],
@@ -210,7 +232,6 @@ export async function cmdAds(
       );
     }
   } catch (e) {
-    spinner.fail(String(e));
-    process.exit(1);
+    failAds(e, spinner);
   }
 }

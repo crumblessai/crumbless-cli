@@ -4,7 +4,7 @@ import { section, c, info } from '../lib/display.ts';
 
 export async function cmdGtm(slug: string) {
   const session = await loadSession();
-  if (!session) { console.error('Sessione scaduta o non trovata. Esegui: crumbless login'); process.exit(1); }
+  if (!session) { console.error('Session expired or not found. Run: crumbless login'); process.exit(1); }
 
   const data = await api.getGtm(session.access_token, slug);
   const gtm = data.gtm as Record<string, unknown> | null;
@@ -12,24 +12,24 @@ export async function cmdGtm(slug: string) {
   section('GTM Roadmap');
 
   if (!gtm) {
-    info('Nessun piano GTM attivo.');
+    info('No active GTM plan.');
     console.log();
     return;
   }
 
-  console.log(`  Orizzonte: ${c.bold(String(gtm.horizon ?? '—'))}`);
-  if (gtm.objective) console.log(`  Obiettivo: ${gtm.objective}`);
+  console.log(`  Horizon: ${c.bold(String(gtm.horizon ?? '—'))}`);
+  if (gtm.objective) console.log(`  Objective: ${gtm.objective}`);
   console.log();
 
   const phases = (gtm.phases ?? []) as Record<string, unknown>[];
-  section('Fasi');
+  section('Phases');
 
   for (let i = 0; i < phases.length; i++) {
     const phase = phases[i];
     const status = data.phaseStatuses[i] ?? 'next';
     const color = status === 'done' ? c.green : status === 'now' ? c.yellow : c.dim;
     const prefix = status === 'now' ? c.yellow('▶') : ' ';
-    const name = String(phase.name ?? `Fase ${i + 1}`);
+    const name = String(phase.name ?? `Phase ${i + 1}`);
     const obj = String(phase.objective ?? '—').slice(0, 70);
 
     console.log(`${prefix} ${color(name)}  ${c.dim(`[${status}]`)}`);
@@ -54,7 +54,7 @@ export async function cmdGtm(slug: string) {
         console.log(`   Platform: ${c.dim(parts.join(' · '))}`);
       }
       if (Array.isArray(phase.pillars) && phase.pillars.length) {
-        console.log(`   Pilastri: ${c.dim((phase.pillars as string[]).join(', '))}`);
+        console.log(`   Pillars: ${c.dim((phase.pillars as string[]).join(', '))}`);
       }
       if (Array.isArray(phase.goals) && phase.goals.length) {
         for (const goal of (phase.goals as Record<string, unknown>[]).slice(0, 5)) {

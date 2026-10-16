@@ -4,7 +4,7 @@ import { c } from '../lib/display.ts';
 
 export async function cmdAi(slug: string, opts: { message?: string; pipe?: boolean }) {
   const session = await loadSession();
-  if (!session) { console.error('Sessione scaduta o non trovata. Esegui: crumbless login'); process.exit(1); }
+  if (!session) { console.error('Session expired or not found. Run: crumbless login'); process.exit(1); }
 
   let message = opts.message;
 
@@ -25,12 +25,12 @@ export async function cmdAi(slug: string, opts: { message?: string; pipe?: boole
   }
 
   if (!message) {
-    console.error('Specifica un messaggio con --message "..." o pipe da stdin');
+    console.error('Provide a message with --message "..." or pipe it via stdin');
     console.error('');
-    console.error('Esempi:');
-    console.error(`  crumbless ai ${slug} --message "Analizza i miei ultimi post"`);
-    console.error(`  echo "Cambia il tone a friendly" | crumbless ai ${slug}`);
-    console.error(`  crumbless ai ${slug} --message "Aggiungi competitor Notion"`);
+    console.error('Examples:');
+    console.error(`  crumbless ai ${slug} --message "Analyze my latest posts"`);
+    console.error(`  echo "Change the tone to friendly" | crumbless ai ${slug}`);
+    console.error(`  crumbless ai ${slug} --message "Add Notion as a competitor"`);
     process.exit(1);
   }
 
@@ -43,7 +43,7 @@ export async function cmdAi(slug: string, opts: { message?: string; pipe?: boole
       console.log(response);
     }
   } catch (e) {
-    console.error(`Errore: ${String(e)}`);
+    console.error(`Error: ${String(e)}`);
     process.exit(1);
   }
 }

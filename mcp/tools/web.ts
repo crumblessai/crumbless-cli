@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { api } from '../../lib/api.ts';
-import { resolveArticleId, withAuth } from '../util.ts';
+import { resolveArticle, withAuth } from '../util.ts';
 
 const slug = z.string().min(1).describe('Brand URL slug');
 
@@ -22,7 +22,7 @@ export function registerWebTools(server: McpServer) {
     {
       title: 'SEO action',
       description:
-        'Run SEO actions: run (tech audit), plan, more (append initiatives), asset, article. For asset/article pass initiativeId.',
+        'Run SEO actions: run (tech audit), plan, more, asset, article. For asset/article pass initiativeId. Assets return saved IDs, retained output and warnings. Use get_geo_results before regenerating incomplete work.',
       inputSchema: z.object({
         slug,
         action: z.enum(['run', 'plan', 'more', 'asset', 'article']),
@@ -47,10 +47,33 @@ export function registerWebTools(server: McpServer) {
   );
 
   server.registerTool(
+    'get_geo_results',
+    {
+      title: 'Retained GEO and SEO output',
+      description: 'Read original saved candidates and retained artifact results. Does not generate, project or spend credits.',
+      inputSchema: z.object({ slug, beforeId: z.uuid().optional(), beforeAt: z.string().optional() }),
+      annotations: { readOnlyHint: true },
+    },
+    async ({ slug, beforeId, beforeAt }) => withAuth(token => api.geoResults(token, slug,
+      beforeId && beforeAt ? { id: beforeId, created_at: beforeAt } : undefined)),
+  );
+
+  server.registerTool(
+    'recover_geo_output',
+    {
+      title: 'Save original retained GEO output',
+      description: 'Retry only the original actor’s privately retained storage request. Does not generate or repeat provider work. Missing original custody is refused.',
+      inputSchema: z.object({ slug, resultId: z.uuid() }),
+      annotations: { readOnlyHint: false, destructiveHint: false },
+    },
+    async ({ slug, resultId }) => withAuth(token => api.geoRecover(token, slug, resultId)),
+  );
+
+  server.registerTool(
     'geo_action',
     {
       title: 'GEO action',
-      description: 'Run GEO citation audit or generate fix artifacts.',
+      description: 'Run GEO citation audit or generate fix artifacts. Generation returns saved IDs, retained results and warnings. Read retained output before repeating incomplete work.',
       inputSchema: z.object({
         slug,
         action: z.enum(['audit', 'fix']),
@@ -124,10 +147,10 @@ export function registerWebTools(server: McpServer) {
     },
     async ({ slug, id }) =>
       withAuth(async (token) => {
-        const articleId = await resolveArticleId(token, slug, id);
+        const article = await resolveArticle(token, slug, id);
         return {
-          id: articleId,
-          ...(await api.webAction(token, slug, { action: 'optimize', id: articleId })),
+          id: article.id,
+          ...(await api.webAction(token, slug, { action: 'optimize', id: article.id,revision:article.publication_revision })),
         };
       }),
   );
@@ -145,10 +168,10 @@ export function registerWebTools(server: McpServer) {
     },
     async ({ slug, id }) =>
       withAuth(async (token) => {
-        const articleId = await resolveArticleId(token, slug, id);
+        const article = await resolveArticle(token, slug, id);
         return {
-          id: articleId,
-          ...(await api.webAction(token, slug, { action: 'publish', id: articleId })),
+          id: article.id,
+          ...(await api.webAction(token, slug, { action: 'publish', id: article.id, revision: article.publication_revision })),
         };
       }),
   );
@@ -166,10 +189,10 @@ export function registerWebTools(server: McpServer) {
     },
     async ({ slug, id }) =>
       withAuth(async (token) => {
-        const articleId = await resolveArticleId(token, slug, id);
+        const article = await resolveArticle(token, slug, id);
         return {
-          id: articleId,
-          ...(await api.webAction(token, slug, { action: 'unpublish', id: articleId })),
+          id: article.id,
+          ...(await api.webAction(token, slug, { action: 'unpublish', id: article.id, revision: article.publication_revision })),
         };
       }),
   );
@@ -187,10 +210,10 @@ export function registerWebTools(server: McpServer) {
     },
     async ({ slug, id }) =>
       withAuth(async (token) => {
-        const articleId = await resolveArticleId(token, slug, id);
+        const article = await resolveArticle(token, slug, id);
         return {
-          id: articleId,
-          ...(await api.webAction(token, slug, { action: 'delete', id: articleId })),
+          id: article.id,
+          ...(await api.webAction(token, slug, { action: 'delete', id: article.id, revision: article.publication_revision })),
         };
       }),
   );

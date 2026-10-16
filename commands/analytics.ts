@@ -4,14 +4,14 @@ import { section, table, formatDate, c, info } from '../lib/display.ts';
 
 export async function cmdAnalytics(slug: string) {
   const session = await loadSession();
-  if (!session) { console.error('Sessione scaduta o non trovata. Esegui: crumbless login'); process.exit(1); }
+  if (!session) { console.error('Session expired or not found. Run: crumbless login'); process.exit(1); }
 
   const data = await api.getAnalytics(session.access_token, slug);
 
   console.log(c.bold(`\nAnalytics — ${slug}\n`));
 
   // Status distribution
-  section('Distribuzione post');
+  section('Post distribution');
   // Tuple-typed so the `n > 0` filter sees a number, not `string | number`.
   const statusRows: [string, number][] = [
     ['pending', data.pending],
@@ -25,16 +25,16 @@ export async function cmdAnalytics(slug: string) {
   if (data.platforms.length) {
     console.log();
     table(
-      ['Platform', 'Post totali'],
+      ['Platform', 'Total posts'],
       data.platforms.map(([p, n]) => [p, n])
     );
   }
 
-  // Top posts
+  // Top postss
   if (data.topPosts.length) {
-    section('Top post');
+    section('Top posts');
     table(
-      ['Platform', 'Data', 'Likes', 'Commenti', 'Caption'],
+      ['Platform', 'Date', 'Likes', 'Comments', 'Caption'],
       data.topPosts.map((p) => [
         p.platform ?? '—',
         formatDate(p.published_at),
@@ -45,11 +45,11 @@ export async function cmdAnalytics(slug: string) {
     );
   }
 
-  // Engagement per platform
+  // Engagement by platform
   if (data.socialPerformance.length) {
-    section('Engagement per platform');
+    section('Engagement by platform');
     table(
-      ['Platform', 'Post', 'Likes', 'Commenti', 'Views', 'Shares'],
+      ['Platform', 'Posts', 'Likes', 'Comments', 'Views', 'Shares'],
       data.socialPerformance.map(sp => [
         sp.platform,
         String(sp.posts),
@@ -63,7 +63,7 @@ export async function cmdAnalytics(slug: string) {
 
   // Upcoming
   if (data.upcomingPosts.length) {
-    section('Prossimi post');
+    section('Upcoming posts');
     for (const p of data.upcomingPosts) {
       console.log(`  ${c.dim(p.scheduled_for?.slice(0, 16) ?? '—')}  ${(p.platform ?? '—').padEnd(15)}${(p.caption ?? '').slice(0, 40)}`);
     }
@@ -71,7 +71,7 @@ export async function cmdAnalytics(slug: string) {
 
   // Recent activity
   if (data.recentActivity.length) {
-    section('Attività recente');
+    section('Recent activity');
     for (const a of data.recentActivity.slice(0, 5)) {
       const color = a.status === 'published' ? c.green : a.status === 'failed' ? c.red : c.yellow;
       console.log(`  ${c.dim(a.created_at?.slice(0, 16) ?? '—')}  ${(a.platform ?? '—').padEnd(15)}${color(a.status)}`);

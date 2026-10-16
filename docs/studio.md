@@ -1,117 +1,117 @@
-# Studio — Guida completa
+# Studio — Complete Guide
 
-Lo Studio è la knowledge base del brand. Contiene tutte le informazioni che l'AI usa per generare contenuti.
+The Studio is the brand's knowledge base. It holds all the information the AI uses to generate content.
 
-## Visualizzare lo Studio
+## View the Studio
 
 ```bash
 bun run cli.ts studio my-brand
 ```
 
-Mostra:
+Shows:
 - Completeness score (0-100%)
-- Brand kit (categoria, about, audience)
-- Prodotti
-- Persone (reali e AI)
+- Brand kit (category, about, audience)
+- Products
+- People (real and AI)
 - Competitors
-- Knowledge (note, documenti, immagini)
+- Knowledge (notes, documents, images)
 
 ## Brand Kit
 
-Il brand kit contiene le informazioni fondamentali del brand.
+The brand kit holds the brand's core information.
 
-### Aggiornare il brand kit
+### Update the brand kit
 
 ```bash
 bun run cli.ts studio my-brand kit-update \
-  --about "Siamo un ristorante italiano specializzato in cucina fusion" \
-  --category "Ristorante" \
-  --audience "Giovani professionisti 25-35 anni, appassionati di food" \
-  --style "Minimalista e moderno" \
-  --language it
+  --about "We are an Italian restaurant specializing in fusion cuisine" \
+  --category "Restaurant" \
+  --audience "Young professionals aged 25-35, food enthusiasts" \
+  --style "Minimalist and modern" \
+  --language en
 ```
 
-Tutti i parametri sono opzionali — puoi aggiornare solo i campi che vuoi:
+All parameters are optional — you can update only the fields you want:
 
 ```bash
-# Aggiorna solo la lingua
-bun run cli.ts studio my-brand kit-update --language it
+# Update only the language
+bun run cli.ts studio my-brand kit-update --language en
 
-# Aggiorna solo l'audience
-bun run cli.ts studio my-brand kit-update --audience "Famiglie con bambini"
+# Update only the audience
+bun run cli.ts studio my-brand kit-update --audience "Families with children"
 ```
 
-### Imposta colori brand
+### Set brand colors
 
 ```bash
 bun run cli.ts studio my-brand colors --colors "#7c5cff,#ffffff,#1a1a1a"
 ```
 
-- Massimo 8 colori
-- Formato hex: `#rgb` o `#rrggbb`
-- Separati da virgola
+- Maximum 8 colors
+- Hex format: `#rgb` or `#rrggbb`
+- Comma-separated
 
-## Persone
+## People
 
-Le persone possono essere reali o generate dall'AI.
+People can be real or AI-generated.
 
-### Aggiungi persona reale
+### Add a real person
 
 ```bash
 bun run cli.ts studio my-brand people-add \
   --name "Marco Rossi" \
   --role "CEO" \
-  --description "Fondatore dell'azienda, appassionato di innovazione"
+  --description "Company founder, passionate about innovation"
 ```
 
-### Genera persona AI
+### Generate an AI person
 
 ```bash
 bun run cli.ts studio my-brand people-generate \
   --name "Sofia" \
-  --role "Influencer fitness" \
+  --role "Fitness influencer" \
   --gender female \
   --ageRange 26-35 \
-  --ethnicity "mediterranea" \
+  --ethnicity "Mediterranean" \
   --vibe professional \
-  --description "Personal trainer con passione per il wellness"
+  --description "Personal trainer with a passion for wellness"
 ```
 
-Parametri per la generazione AI:
-- `--gender`: `female`, `male`, `non-binary` (opzionale)
-- `--ageRange`: `18-25`, `26-35`, `36-50`, `50+` (opzionale)
-- `--vibe`: `professional`, `casual`, `luxury`, `sporty`, `creative`, `natural` (opzionale)
-- `--ethnicity`: qualsiasi stringa (opzionale)
+Parameters for AI generation:
+- `--gender`: `female`, `male`, `non-binary` (optional)
+- `--ageRange`: `18-25`, `26-35`, `36-50`, `50+` (optional)
+- `--vibe`: `professional`, `casual`, `luxury`, `sporty`, `creative`, `natural` (optional)
+- `--ethnicity`: any string (optional)
 
-### Elimina persona
+### Delete a person
 
 ```bash
 bun run cli.ts studio my-brand people-delete --id <uuid>
 ```
 
-L'ID si ottiene dalla lista dello studio (`studio my-brand` mostra gli ID troncati).
+Get the ID from the studio view (`studio my-brand` shows truncated IDs).
 
 ## Knowledge
 
-La knowledge base contiene note, documenti e immagini che l'AI usa come contesto.
+The knowledge base holds notes, documents and images the AI uses as context.
 
-### Aggiungi nota
+### Add a note
 
 ```bash
 bun run cli.ts studio my-brand add-note \
   --title "Tone of voice" \
-  --text "Siamo amichevoli ma professionali. Evitiamo il linguaggio troppo formale. Usiamo emoji con moderazione."
+  --text "We are friendly but professional. We avoid overly formal language. We use emoji sparingly."
 ```
 
-### Aggiungi nota (senza titolo)
+### Add a note (no title)
 
 ```bash
-bun run cli.ts studio my-brand add-note --text "Il nostro prodotto principale è la pizza gourmet."
+bun run cli.ts studio my-brand add-note --text "Our main product is the gourmet pizza."
 ```
 
-Il titolo default è "Note".
+The default title is "Note".
 
-### Elimina documento
+### Delete a document
 
 ```bash
 bun run cli.ts studio my-brand delete-doc --id <uuid>
@@ -119,66 +119,66 @@ bun run cli.ts studio my-brand delete-doc --id <uuid>
 
 ## Competitors
 
-### Aggiungi competitor manualmente
+### Add a competitor manually
 
 ```bash
 bun run cli.ts studio my-brand add-competitor \
   --name "RivalCo" \
   --website "rivalco.com" \
   --compKind direct \
-  --rationale "Compete nel nostro stesso segmento di mercato"
+  --rationale "Competes in our same market segment"
 ```
 
-- `--compKind`: `direct` (default) o `indirect`
-- `--website`: opzionale, viene normalizzato con `https://`
-- `--rationale`: opzionale
+- `--compKind`: `direct` (default) or `indirect`
+- `--website`: optional, normalized with `https://`
+- `--rationale`: optional
 
-### Ricerca competitor con AI
+### Research competitors with the AI
 
 ```bash
 bun run cli.ts studio my-brand research
 ```
 
-L'AI:
-1. Analizza il brand (nome, categoria, prodotti, audience)
-2. Cerca competitor online
-3. Deduplica con quelli esistenti
-4. Aggiunge i nuovi con `source: ai`
+The AI:
+1. Analyzes the brand (name, category, products, audience)
+2. Searches for competitors online
+3. Deduplicates against existing ones
+4. Adds the new ones with `source: ai`
 
-### Elimina competitor
+### Delete a competitor
 
 ```bash
 bun run cli.ts studio my-brand delete-competitor --id <uuid>
 ```
 
-## Sync Storico Post
+## Post History Sync
 
-Sincronizza i post pubblicati dai social accounts collegati:
+Syncs published posts from the connected social accounts:
 
 ```bash
 bun run cli.ts studio my-brand sync-history
 ```
 
-- Recupera i post da Instagram, TikTok, Facebook, etc.
-- Aggiorna la tabella `social_post_history`
-- Ricostruisce il contesto del brand
+- Fetches posts from Instagram, TikTok, Facebook, etc.
+- Updates the `social_post_history` table
+- Rebuilds the brand context
 
 ## Completeness Score
 
-Il completeness score indica quanto è completo il brand kit:
+The completeness score shows how complete the brand kit is:
 
-| Score | Significato |
-|-------|-------------|
-| 80-100% | Eccellente — l'AI ha tutti i dati necessari |
-| 50-79% | Buono — mancano alcuni dettagli |
-| 0-49% | Incompleto — aggiungi più informazioni |
+| Score | Meaning |
+|-------|---------|
+| 80-100% | Excellent — the AI has all the data it needs |
+| 50-79% | Good — some details are missing |
+| 0-49% | Incomplete — add more information |
 
-Il score è calcolato su 8 fattori:
-1. Prodotti (3+ = pieno)
-2. Storico post (synced)
-3. Voice/Tone (definito)
-4. About (presente)
-5. Audience (presente)
-6. Logo (presente)
-7. Colori (presenti)
-8. Knowledge (documenti)
+The score is computed from 8 factors:
+1. Products (3+ = full)
+2. Post history (synced)
+3. Voice/Tone (defined)
+4. About (present)
+5. Audience (present)
+6. Logo (present)
+7. Colors (present)
+8. Knowledge (documents)
